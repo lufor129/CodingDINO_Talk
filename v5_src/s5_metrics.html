@@ -1,0 +1,25 @@
+<section class="slide" id="metrics" data-part="7" data-min="0" data-short="Backup：各階段的指標">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">各階段的指標：進步是哪一步帶來的？<span class="en">Metrics by Training Stage</span></h2>
+<p class="s-thesis">12 項主指標中，<b>8 項的進步主要來自 RL</b>（3D、SVG、動態），4 項主要來自 SFT（HTML、圖表）。SFT 會讓<b>成功率下降</b>，靠 RL 救回來。</p></header>
+<div class="s-body full mtx"><table class="t sm">
+<thead><tr><th>類型</th><th>指標（都是越高越好）</th><th>量什麼</th><th class="n">Qwen3.8-27B</th><th class="n">＋harness</th><th class="n">＋SFT</th><th class="n">＋RL（CodingDINO）</th><th>進步較多</th></tr></thead>
+<tbody>
+<tr class="g0"><td class="g" rowspan="2">3D 物件<small>3DHarnessBench</small></td><td><b>SigLIP2</b></td><td class="m">多視角外觀</td><td class="n">0.436</td><td class="n">0.450</td><td class="n dn">0.449<i>−0.001</i></td><td class="n up">0.887<i>+0.438</i></td><td class="rl">RL</td></tr>
+<tr><td><b>Uni3D I-3D</b></td><td class="m">影像對點雲的形狀</td><td class="n">0.159</td><td class="n">0.147</td><td class="n dn">0.146<i>−0.001</i></td><td class="n up">0.323<i>+0.177</i></td><td class="rl">RL</td></tr>
+<tr class="g0"><td class="g" rowspan="2">HTML<small>CC-HARD</small></td><td><b>CLIP</b></td><td class="m">整頁語意相似</td><td class="n">0.822</td><td class="n">0.838</td><td class="n up">0.885<i>+0.047</i></td><td class="n ">0.898<i>+0.013</i></td><td class="sf">SFT</td></tr>
+<tr><td><b>VisualScore</b></td><td class="m">版面、文字、顏色</td><td class="n">0.768</td><td class="n">0.771</td><td class="n up">0.868<i>+0.097</i></td><td class="n ">0.922<i>+0.054</i></td><td class="sf">SFT</td></tr>
+<tr class="g0"><td class="g" rowspan="3">SVG<small>VFIG-Bench</small></td><td><b>SSIM</b></td><td class="m">局部結構</td><td class="n">0.777</td><td class="n">0.831</td><td class="n ">0.860<i>+0.029</i></td><td class="n up">0.919<i>+0.059</i></td><td class="rl">RL</td></tr>
+<tr><td><b>1/LPIPS</b></td><td class="m">感知相似</td><td class="n">3.524</td><td class="n">5.230</td><td class="n ">7.334<i>+2.104</i></td><td class="n up">16.371<i>+9.037</i></td><td class="rl">RL</td></tr>
+<tr><td><b>Render ＊</b></td><td class="m">渲染成功率</td><td class="n">0.650</td><td class="n">0.988</td><td class="n dn">0.488<i>−0.500</i></td><td class="n up">1.000<i>+0.512</i></td><td class="rl">RL</td></tr>
+<tr class="g0"><td class="g" rowspan="2">圖表<small>DrawAI-Bench</small></td><td><b>SSIM</b></td><td class="m">局部結構</td><td class="n">0.604</td><td class="n">0.638</td><td class="n up">0.669<i>+0.031</i></td><td class="n ">0.689<i>+0.020</i></td><td class="sf">SFT</td></tr>
+<tr><td><b>Edge F1</b></td><td class="m">輪廓對齊</td><td class="n">0.165</td><td class="n">0.200</td><td class="n up">0.403<i>+0.203</i></td><td class="n ">0.510<i>+0.107</i></td><td class="sf">SFT</td></tr>
+<tr class="g0"><td class="g" rowspan="2">動態網頁<small>AnimWeb-Bench</small></td><td><b>Static CLIP</b></td><td class="m">靜態外觀</td><td class="n">0.596</td><td class="n">0.662</td><td class="n ">0.700<i>+0.038</i></td><td class="n up">0.915<i>+0.215</i></td><td class="rl">RL</td></tr>
+<tr><td><b>Velocity</b></td><td class="m">移動方向與速度</td><td class="n">0.107</td><td class="n">0.153</td><td class="n dn">0.147<i>−0.006</i></td><td class="n up">0.371<i>+0.224</i></td><td class="rl">RL</td></tr>
+<tr class="g0"><td class="g" rowspan="3">影片<small>Code2Video</small></td><td><b>AF</b></td><td class="m">外觀</td><td class="n">0.634</td><td class="n">0.642</td><td class="n ">0.666<i>+0.024</i></td><td class="n up">0.837<i>+0.171</i></td><td class="rl">RL</td></tr>
+<tr><td><b>MF</b></td><td class="m">運動</td><td class="n">0.459</td><td class="n">0.447</td><td class="n ">0.458<i>+0.011</i></td><td class="n up">0.520<i>+0.062</i></td><td class="rl">RL</td></tr>
+<tr><td><b>ES ＊</b></td><td class="m">執行成功率</td><td class="n">0.939</td><td class="n">0.636</td><td class="n dn">0.472<i>−0.164</i></td><td class="n up">0.979<i>+0.507</i></td><td class="rl">RL</td></tr>
+</tbody></table></div>
+<footer class="s-foot"><span class="src">CodingDINO Table 8[^cda]；小字是和前一階段的差 · ＊成功率，不列入 12 項主指標</span></footer>
+<aside class="nt"></aside>
+</section>

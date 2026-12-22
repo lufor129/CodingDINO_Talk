@@ -15,7 +15,7 @@ assert v4[1465].startswith('/* ===== shared harbour'), v4[1465]
 assert v4[1530].startswith('/* ===== Demo A'), v4[1530]
 
 head = L(1, 10) + '\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f4fb5%22/%3E%3Cpath stroke=%22%23ffda55%22 stroke-width=%225%22 stroke-linecap=%22round%22 d=%22M8 10H24M8 22H24%22/%3E%3C/svg%3E">'
-meta_new = ('<meta name="claude:search" content="一份 22 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，'
+meta_new = ('<meta name="claude:search" content="一份 24 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，'
             '數字旁的小標號可點開出處。內容從影像理解的四個痛點（驗不了、標不起、看不準、改不動）談起，示範把影像寫成可執行程式的四種能力，'
             '並用一張奈米片元件截面貫穿全場：先示範製程模擬與 region mask、CD 驗收，再一句話帶過免訓練的做法，再說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，'
             '最後談 reward 的侷限。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，'
@@ -28,10 +28,33 @@ assert meta_new in head
 css = L(11, 406) + '\n' + rd(SRC + '/new.css') + '\n' + rd(SRC + '/lab.css') + '\n</style>'
 body_open = L(408, 411)
 # v6 order: the process lab sits right after the edit demo, as the fourth pain point applied to our cross-section.
-slides = '\n'.join(rd(SRC + f) for f in ['/s1_cover_p1_p2.html', '/tem_lab_slide.html', '/s2_p3_p4_p5.html', '/s3_p6.html'])
-assert slides.count('<section class="slide') == 22
+slides = '\n'.join(rd(SRC + f) for f in ['/s1_cover_p1_p2.html', '/tem_lab_slide.html', '/s2_p3_p4_p5.html', '/s3_p6.html', '/s4_compare.html', '/s5_metrics.html'])
+assert slides.count('<section class="slide') == 24
+
+# notes.md is the single source of the talk script: '## slide-id', then one paragraph per line.
+import html as H
+notes = {k: [p for p in v.strip().split('\n') if p.strip()] for k, v in re.findall(r'^## (\S+)\n(.*?)(?=^## |\Z)', rd(SRC + '/notes.md'), re.S | re.M)}
+ids = re.findall(r'<section class="slide[^"]*" id="([^"]+)"', slides)
+assert set(ids) == set(notes), set(ids) ^ set(notes)
+script_md = ['# Image as Executable Code · 逐頁講稿\n', '由 `v5_src/notes.md` 產生；要改講稿請改那個檔，再執行 `python3 -I v5_src/build_v5.py`。\n']
+for n, sid in enumerate(ids, 1):
+    i = slides.index(f'id="{sid}"')
+    a0 = slides.index('<aside class="nt">', i); a1 = slides.index('</aside>', a0)
+    slides = slides[:a0] + '<aside class="nt">' + ''.join(f'<p>{H.escape(p, quote=False)}</p>' for p in notes[sid]) + slides[a1:]
+    # Suggested minutes: spoken text at about 240 characters a minute, plus 8 seconds per live action.
+    said = sum(len(re.sub(r'^【.+?】', '', p)) for p in notes[sid] if not re.match(r'【(操作|備查|Q&A)】', p))
+    acts = sum(p.startswith('【操作】') for p in notes[sid])
+    part = re.search(r'data-part="(\d)"', slides[i:]).group(1)
+    mins = 0 if part == '7' or sid == 'refs' else max(.5, round((said / 240 + acts * 8 / 60) * 2) / 2)
+    slides = slides[:i] + re.sub(r'data-min="[^"]*"', f'data-min="{mins:g}"', slides[i:], count=1)
+    total = (0 if n == 1 else total) + mins
+    short = re.search(r'data-short="([^"]+)"', slides[i:]).group(1)
+    script_md += [f'\n## {n}. {short}' + (f'（約 {mins:g} 分）' if mins else '') + '\n'] + [re.sub(r'^【(.+?)】', r'**【\1】** ', p) + '\n' for p in notes[sid]]
+print('talk minutes', total)
+open(ROOT + '/講稿.md', 'w', encoding='utf-8').write('\n'.join(script_md))
 chrome = L(1226, 1236)
 assert '1 / 22' in chrome
+chrome = chrome.replace('1 / 22', '1 / 24')
 
 engine = L(1237, 1465)
 a = engine.index('const PARTS=')
@@ -58,12 +81,20 @@ const SRC={
   cdt:CD+'Tables 1–6：六個 benchmark 的完整結果；每個 benchmark 取一項外觀、一項結構或動態指標作主指標。只有 DeepSeek-V4.1-Flash、Qwen3.8-27B 與 CodingDINO 系列由作者自行評測，其餘數字引自各 benchmark 原文。',
   cd3:CD+'Table 3 與 §4.2：VFIG-Bench render 成功率 Qwen3.8-27B 0.650、CodingDINO-SFT 0.488、CodingDINO 1.000。',
   cd7:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=13">Table 7</a> 與 §4.3：只換 reward 的 encoder，各自從同一個 SFT checkpoint 重訓 RL。Betti L1 mean：DINOv2 28.272、DINOv3 10.558、v2＋v3 12.930、＋深度 7.034。其餘「加深度」數字都是 v2＋v3 對 v2＋v3＋深度。',
+  cmpp:'像素類。Wang & Bovik, <a href="https://ece.uwaterloo.ca/~z70wang/publications/SPM09.pdf">Mean Squared Error: Love It or Leave It?</a>, IEEE SPM 2009（MSE、SSIM 對平移、縮放、旋轉敏感）。Rodriguez et al. RLRF, '+ax('2505.20793')+', 2025（L2、Canny、DreamSim reward）。',
+  cmpf:'特徵類。LPIPS '+ax('1801.03924')+'；DISTS '+ax('2004.07728')+'；CLIP '+ax('2103.00020')+'；Eyes Wide Shut '+ax('2401.06209')+'（CLIP > 0.95 但 DINOv2 < 0.6 的圖片對）；DreamSim '+ax('2306.09344')+'；StarVector '+ax('2312.11556')+'（DinoScore）；Design2Code '+ax('2403.03163')+'。',
+  cmpv:'VLM 評審類。RRVF '+ax('2507.20766')+', 2025；ReLook '+ax('2510.11498')+', 2025；Visual-ERM '+ax('2603.13224')+', 2026。',
+  cmpg:'幾何類。cadrille '+ax('2505.22914')+', 2025（IoU reward，無效輸出扣分）；SegSEM '+ax('2602.20471')+', 2026（mask IoU＋edge placement error）；SAM 微調量 CD '+ax('2409.13951')+', 2024。',
 """ + ''.join(f"  {k}:{v},\n" for k, v in keep.items()) + "};\n"
 engine = engine[:a] + new_src + engine[b:]
 
 wm = ' · 標 LIVE 的 demo 為自製示意'
 assert engine.count(wm) == 1
 engine = engine.replace(wm, '')
+# Stage directions, reference facts and Q&A stay in the presenter script, not in the on-screen narration.
+filt = '/^【(提示|可略)】/'
+assert engine.count(filt) == 1
+engine = engine.replace(filt, '/^【(提示|可略|操作|備查|Q&(amp;)?A)】/')
 harbour = L(1466, 1530)
 
 lib = rd(SRC + '/v3_tail.js').split('\n')

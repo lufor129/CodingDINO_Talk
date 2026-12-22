@@ -14,7 +14,7 @@
 <h2 class="s-title">DINO → CodingDINO：一致性的對象換了<span class="en">Why the Name</span></h2>
 <p class="s-thesis">DINO 要求<b>同一張圖的兩種裁切</b>特徵一致；CodingDINO 要求<b>原圖和程式畫出的圖</b>一致。DINO 從被訓練的主角，變成<b>凍結的評分器</b>。</p></header>
 <div class="s-body">
-  <div class="col"><div class="fig grow">
+  <div class="col"><div class="paper"><b>論文　arXiv 2611.40817 · 2026 年 11 月 30 日</b><span><b>作者</b>Qize Yu、Hanzhen Zhang、Yue Chen、Jiarui Lu（共同一作）等 18 人</span><span><b>單位</b>小鵬汽車 XPeng、北京大學、香港大學、中國科學院、清華大學、港科大（廣州）、新加坡國立大學</span></div><div class="fig grow">
     <div class="fig-title"><span>橘色＝被訓練的部分；虛線灰＝凍結</span><div class="seg" id="nm-btn" role="group" aria-label="切換"><button type="button" data-m="dino" aria-pressed="false">DINO</button><button type="button" data-m="cd" aria-pressed="true">CodingDINO</button></div></div>
     <svg class="flowsvg" id="nm-svg" viewBox="0 0 860 400" role="img" aria-label="DINO 與 CodingDINO 的訓練流程比較"></svg>
     <figure style="margin-top:auto"><img src="img/dino_strip.png" width="590" height="56" style="max-width:520px" alt="DINO：玫瑰照片約等於雜訊增強版；CodingDINO：玫瑰照片約等於程式畫出的玫瑰"><figcaption>CodingDINO Fig. 1 局部，CC BY 4.0</figcaption></figure>
@@ -48,7 +48,7 @@
   </div>
   <div class="nmc-side">
     <div class="card"><h4 id="nmc-t">看哪裡</h4><ul class="nmc-obs" id="nmc-obs"></ul></div>
-    <div class="card alt"><h4>同一個 27B，訓練前後差在哪</h4><p>標「同尺寸 · 未訓練」的 Qwen3.8-27B，就是訓練前的 CodingDINO。從它到藍框那張，差別全來自後面要講的 <b>SFT＋RL</b>。</p></div>
+    <div class="card alt"><h4>同一個 27B，訓練前後差在哪</h4><p>標「同尺寸 · 未訓練」的 Qwen3.8-27B，就是 CodingDINO 的基底模型。兩張的差異包含 harness 與後面要講的 <b>SFT＋RL</b>；單看 RL 的貢獻見第 17–18 頁。</p></div>
     <div class="fact" style="margin-top:auto"><div class="v">對手是前沿大模型</div><div class="d">論文的六個評測裡，五個能和 GPT-6 Astra、Opus 5.5 這類前沿模型並駕齊驅；和同尺寸的基底比，全部勝出[^cdt]</div></div>
   </div>
  </div>
@@ -58,7 +58,7 @@
 </section>
 
 <!-- ===== 4-2 Agent 迴圈 ===== -->
-<section class="slide" id="harness" data-part="4" data-min="2.5" data-short="Agent 迴圈：實際跑一次" data-steps="13">
+<section class="slide" id="harness" data-part="4" data-min="2.5" data-short="Agent 迴圈：實際跑一次" data-steps="8">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">Agent 迴圈：實際跑一次<span class="en">One Rollout, Step by Step</span></h2>
 <p class="s-thesis">模型在沙盒裡用 5 組工具：<b>寫程式 → render → 看圖 → 再改</b>，夠像才 finish；改過就要重新 render 才能交，最多 6 次 render。按 → 一步一步跑。</p></header>
@@ -91,10 +91,10 @@
 <aside class="nt"><p>這一頁把一條 rollout 從頭跑到尾。左邊是工作區裡的 scene.js，中間是 render 的結果，右邊是目標和每次 render 的分數。程式是頁面真的執行出來的，不是預先畫好的圖。</p><p>依序：看目標 → 寫初版 → render → 看圖發現船頭反了、少一棵樹、太陽太小 → 修改時漏了一個括號 → render 回傳錯誤 → 補括號 → 再 render → 放大看太陽 → 修 → 再 render → 夠像 → finish。</p><p>規則重點：最後一次修改之後一定要 render 過才能交；按右下「改完沒 render 就交」可以看到 reward 直接變 0。跑完可以按「自己改改看」，現場改數字再 render。</p></aside>
 </section>
 
-<section class="slide" id="ptmap" data-part="5" data-min="1.5" data-short="Post-training 流程總覽" data-steps="7">
+<section class="slide" id="ptmap" data-part="5" data-min="1.5" data-short="Post-training 流程總覽" data-steps="5">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">兩階段 post-training：SFT → Agentic GRPO<span class="en">Overview</span></h2>
-<p class="s-thesis">先以 <b>teacher 軌跡做 SFT</b>，再以<b>重建一致性為 reward 做 agentic GRPO</b>。論文未使用 TEM 資料，此處以截面任務說明流程；點選頁碼可跳至該節。</p></header>
+<p class="s-thesis"><b>SFT 教模型怎麼做，RL 讓它做得像、做得穩</b>。論文未使用 TEM 資料，此處以截面任務說明流程；點選頁碼可跳至該節。</p></header>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">CodingDINO 方法與延伸說明[^cdm][^cd3]</span></footer>
 <aside class="nt"><p>CodingDINO 的 post-training 分兩階段。第一階段用 DeepSeek-V4.1-Flash 的有效軌跡對 Qwen3.8-27B 做 SFT；第二階段以 SFT checkpoint 為初始 policy，在 harness 裡做 agentic GRPO。</p><p>上排是 SFT 的資料流，下排是 RL 迴圈：取樣、計算 reward、更新、再取樣。先說明：論文的訓練與 benchmark 都不是顯微影像，截面只是用來說明流程。</p><p>接下來依序看 SFT、reward 的設計與評測，最後看這種 reward 的限制。GRPO 的更新細節在備用頁，點圖上的 GRPO 可以跳過去。</p></aside>
@@ -103,7 +103,7 @@
 <section class="slide" id="sft" data-part="5" data-min="1.5" data-short="① Supervised Fine-tuning" data-steps="5">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">SFT：以 teacher 的完整修正軌跡為監督<span class="en">① Supervised Fine-tuning</span></h2>
-<p class="s-thesis">監督涵蓋每一輪的<b>生成、修正與工具呼叫</b>，不只最終程式。Loss 只計 <b>teacher 的動作 token</b>；目標影像、渲染結果與錯誤訊息僅作為 context。</p></header>
+<p class="s-thesis">Teacher 靠<b>並排看圖</b>與<b>錯誤訊息</b>決定怎麼改，過程中沒有相似度分數。學生學整段修正：loss 只計 <b>teacher 的動作 token</b>，影像與錯誤訊息只當 context。</p></header>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">CodingDINO 方法說明[^cdm]、Table 3[^cd3]</span></footer>
 <aside class="nt"><p>Teacher 是 DeepSeek-V4.1-Flash，policy 是 Qwen3.8-27B。只保留最終提交通過執行與渲染檢查的軌跡，但中途的失敗與修正會保留，所以 policy 學得到如何依回饋修正。</p><p>五步：初稿、渲染比對、修正結構、修正尺寸、篩選。時間軸上紫色計入 loss，斜線是 context。右側把結構誤差和成像條件分開列，後面談 reward 時會用到。</p><p>（備查）論文設定：context 204,800 tokens，peak learning rate 10⁻⁵，cosine 降至 10⁻⁶；另有 multi-token prediction 輔助 loss，總權重 0.1。</p><p>右下是論文數字：SFT 後 SSIM 上升，但 render rate 從 0.650 降到 0.488。模仿無法直接最佳化可執行性，這是第二階段用 RL 的動機。</p></aside>
@@ -114,7 +114,7 @@
 <h2 class="s-title">2D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 2D</span></h2>
 <p class="s-thesis"><b>Training reward</b> 是 GRPO 的最佳化目標，只比<b>全圖外觀特徵</b>；<b>benchmark evaluation</b> 在訓練後進行，另外衡量<b>局部結構、輪廓、DOM 與可編輯性</b>。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 2、3、6[^cdt] · Table 7[^cd7] · 圖 Fig. 1[^cdf1]</span></footer>
+<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 2、3、6[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
 <aside class="nt"><p>這兩頁請先分清兩個量。Training reward 是 RL 階段每條 rollout 的 terminal reward，由 GRPO 最大化，直接影響權重。Benchmark evaluation 是訓練完成後，用各 benchmark 的官方指標評測，不參與更新。頁面上方的標籤會標出目前在講哪一個。</p><p>第 1 步：有效性檢查 v(τ)。任一條件不成立，R = 0。通過後依程式類型計算相似度；SVG 即使畫的是立體物件，仍走 2D 分支。</p><p>第 2 步：兩張影像縮至 448 × 448，分別經凍結的 DINOv2-L 與 DINOv3-L/16，取最後一層 CLS 計算 cosine，再等權平均。</p><p>第 3 步：切換五種候選，看指標的敏感度。「全部改成 path」渲染結果完全相同，影像類指標滿分，但 Clean 為 0。四個數值由頁面即時計算，SSIM 是 8 × 8 視窗的簡化版。</p><p>第 4 步：左圖是 reward 消融，各自從同一個 SFT checkpoint 重訓 RL；右圖比較 SFT 與 SFT＋RL，隔離 RL 的貢獻。SSIM、Edge F1、VisualScore 上升，TreeBLEU 由 0.370 降至 0.353，Clean 由 0.718 降至 0.701，降幅不大，但方向相反。</p><p>（備查）為何不和 Qwen3.8-27B 直接比：那個差異同時包含 harness、SFT 與 RL。另外，2D reward 不含深度項，但 Table 7 加入深度後 2D 指標也有變化，論文未說明原因；可能來自 2D、3D 任務共用同一個 policy，這是推測。</p></aside>
 </section>
 
@@ -123,7 +123,7 @@
 <h2 class="s-title">3D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 3D</span></h2>
 <p class="s-thesis"><b>Training reward</b> 加入相對深度，但仍由<b>2D 渲染圖</b>計算；<b>benchmark evaluation</b> 直接衡量<b>點雲、表面距離與拓樸</b>。外觀一致不保證幾何正確。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO 附錄 B.3 式 (3)[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 1、4、5[^cdt] · Table 7[^cd7] · 圖 Fig. 1[^cdf1]</span></footer>
+<footer class="s-foot"><span class="src">CodingDINO 附錄 B.3 式 (3)[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 1、4、5[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
 <aside class="nt"><p>同樣兩個量，換成 Three.js 與 Blender。前兩步是 training reward，後兩步是 benchmark evaluation。</p><p>第 1 步：兩張圖各自以 Depth Anything V2 Small 估計相對深度，減去中位數，除以對中位數的平均絕對偏差加 10⁻⁶，再計算 d = clip(1 − 平均絕對差 / 2, 0, 1)。拖動縮放與平移，d 維持 1；移動後方方塊，d 才下降。</p><p>第 2 步：三項等權平均。外觀同為 0.92 與 0.82，加入 d = 0.52 後，R 由 0.870 變為 0.753。影片在對齊的時間點逐幀計算後取平均。</p><p>第 3 步：3DHarnessBench 直接評估 3D 輸出。馬克杯的例子以實心體計算 Betti 數：手把未連接時外觀差異很小，誤差卻是 1.0。</p><p>第 4 步：加入深度後，Betti 平均誤差降低 45.6%，影片的 velocity 與 AF 上升，Chamfer 大致不變。右圖 SFT → SFT＋RL：外觀與 Chamfer 大幅改善，Betti 官方中位數只從 1.000 降至 0.971。左圖是平均值，右圖是中位數，不可直接比較。</p><p>小結：reward 涵蓋哪些性質，決定 RL 能穩定改善什麼。下一頁看只比外觀的 reward 會漏掉什麼。GRPO 的更新細節在最後的備用頁。</p></aside>
 </section>
 

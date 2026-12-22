@@ -261,7 +261,7 @@ SAFE('verify',()=>{
   }
   function bars(n){
     const mx=Math.max(...mae.filter(x=>x!==null),1),valid=mae.map((v,i)=>[v,i]).filter(a=>a[0]!==null),best=swept&&valid.length?valid.reduce((a,b)=>b[0]<a[0]?b:a)[1]:-1;
-    $('vf-bars').querySelectorAll('i').forEach((b,i)=>{b.style.height=mae[i]===null?'2%':Math.max(2,mae[i]/mx*100)+'%';b.className=i===best?'best':i===n?'cur':''});
+    $('vf-bars').querySelectorAll('i').forEach((b,i)=>{b.style.height=mae[i]===null?'2%':Math.max(2,mae[i]/mx*100)+'%';b.className=i===best?'best':i===n?'cur':mae[i]===null?'none':''});
   }
   function stop(){clearInterval(timer);timer=null;$('vf-go').textContent='自動試 11 個位置'}
   function sweep(){stop();let k=10,best=1e9,pos=0;const ch=$('vf-chain').querySelectorAll('span');

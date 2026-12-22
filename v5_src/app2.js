@@ -122,7 +122,7 @@ SAFE('harness',()=>{
   s+=inode('fin',1290,48,180,60,'flag',[['finish','t-b mono'],['提交','t-s']],'good');
   s+=fedge(P,'tE','M190 78H248')+fedge(P,'eR','M500 78H558')+fedge(P,'rO','M730 78H738')+fedge(P,'oV','M870 78H908')+fedge(P,'vG','M1110 78H1118')+fedge(P,'gF','M1250 78H1288');
   s+=fedge(P,'oX','M805 40V18H400V46','dash')+fedge(P,'gE','M1185 116V140H330V110','dash');
-  s+=lab(602,12,'否：錯誤訊息回到上下文','r')+lab(760,134,'還不像：回去再改','c')+lab(889,70,'是','')+lab(1269,70,'夠像','g');
+  s+=lab(602,12,'否：錯誤訊息回到上下文','r')+lab(760,134,'還不像：回去再改','c')+lab(889,58,'是','')+lab(1269,52,'夠像','g');
   svg.innerHTML=s;
   const D={tgt:'<b>任務</b>：目標圖、要寫的程式類型（這裡是 Canvas）、需求與觀察條件（尺寸、視角、時間點）。',
     edit:'<b>原始碼檢視與編輯</b>：list_dir、grep_files、read_file 找檔讀檔，apply_patch 改程式；另有 shell_command 跑輔助腳本。',
@@ -176,15 +176,17 @@ SAFE('harness',()=>{
     {t:'render',n:'rend',e:['eR','rO'],run:V3,log:'<b>第 4 次 render</b>：成功。'},
     {t:'view_image',a:'再看一次',n:'good',e:['oV','vG'],look:[],log:'<b>再看一次</b>：和目標幾乎一樣，夠像了，不必用完 6 次 render。'},
     {t:'finish',a:'提交',n:'fin',e:['gF'],log:'<b>提交</b>：最後一次修改之後 render 過、紀錄完整，所以有效：R = S。'}];
-  const ICO={view_image:'eye',apply_patch:'pen',render:'play',finish:'flag'};
-  let inited=false,free=false,skip=false,curI=0;
+  // The 13 tool calls are shown in 8 steps; a step ends on its last call.
+  const GR=[[0],[1,2],[3],[4,5],[6,7],[8],[9,10],[11,12]];
+  let inited=false,free=false,skip=false,curI=0,curG=0;
   const RC=$('hn-r'),TC=$('hn-t');
   function init(){
     if(inited)return;inited=true;
     drawScene(TC,TRUE);
     ST.forEach(o=>{if(o.run){const r=run(o.run);o.res=r;if(r.p)o.S=sc(r.p)}});
-    $('hn-tl').innerHTML=ST.map((o,i)=>{const sub=o.t==='render'?(o.res.err?'✗ 失敗':'S '+o.S.toFixed(2)):o.a||'';
-      return`<li><button type="button" data-k="${i+1}" class="tl-${o.t.replace('_','')}${o.res&&o.res.err?' tl-bad':''}"><span class="tl-t">${o.t}</span><span class="tl-s">${sub}</span></button></li>`}).join('');
+    $('hn-tl').innerHTML=GR.map((g,i)=>{const os=g.map(j=>ST[j]),o=os[os.length-1];
+      const sub=os.map(x=>x.t==='render'?(x.res.err?'✗ 失敗':'S '+x.S.toFixed(2)):x.a||'').join(' → ');
+      return`<li><button type="button" data-k="${i+1}" class="tl-${o.t.replace('_','')}${o.res&&o.res.err?' tl-bad':''}"><span class="tl-t">${os.map(x=>os.length>1&&x.t==='apply_patch'?'patch':x.t).join(' → ')}</span><span class="tl-s">${sub}</span></button></li>`}).join('');
   }
   $('hn-tl').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)go(cur,+b.dataset.k)});
   function marks(c,rs,col){c.setTransform(1,0,0,1,0,0);c.lineWidth=4;c.setLineDash([10,6]);c.strokeStyle=col;c.font='700 20px sans-serif';
@@ -201,9 +203,9 @@ SAFE('harness',()=>{
     else{let i=0,j=0;while(i<A.length||j<B.length){if(i<A.length&&j<B.length&&A[i]===B[j]){out.push(['',j+1,B[j]]);i++;j++}
       else if(i<A.length&&!B.slice(j).includes(A[i])){out.push(['del','',A[i]]);i++}
       else{out.push(['add',j+1,B[j]]);j++}}}
-    $('hn-code').innerHTML=out.map(([k,n,l])=>`<span class="ln ${k}${errLine&&n===errLine&&!k?' errl':''}"><i>${n}</i><u>${k==='add'?'+':k==='del'?'−':''}</u>${esc(l)}</span>`).join('');
+    $('hn-code').innerHTML=out.map(([k,n,l])=>`<span class="ln ${k}${errLine&&n===errLine?' errl':''}"><i>${n}</i><u>${k==='add'?'+':k==='del'?'−':''}</u>${esc(l)}</span>`).join('');
   }
-  function pips(k,badSet){$('hn-cnt').innerHTML=Array.from({length:6},(_,j)=>`<i class="${j<k?(badSet.has(j)?'b':'u'):''}"></i>`).join('')+`<span>render 已用 ${k} / 6</span>`}
+  function pips(k,badSet){$('hn-cnt').innerHTML=Array.from({length:6},(_,j)=>`<i class="${j<k?(badSet.has(j)?'b':'u'):''}"></i>`).join('')+`<span>${k} / 6</span>`}
   function Rbox(i){
     const done=i===ST.length-1,last=ST[10];
     if(!done){$('hn-R').innerHTML='<p><b>reward</b>：還沒提交。只有 finish 交出的程式才算分，中間的 render 不算。</p>';return}
@@ -214,20 +216,20 @@ SAFE('harness',()=>{
   function setFree(on){free=on;$('hn-edit').setAttribute('aria-pressed',String(on));$('hn-code').hidden=on;$('hn-ta').hidden=!on;$('hn-runrow').hidden=!on;
     $('hn-edit').textContent=on?'回到軌跡':'自己改改看';
     if(on){let c=null;for(let j=curI;j>=0;j--)if(ST[j].to!=null){c=ST[j].to;break}$('hn-ta').value=c||V1;$('hn-call').textContent='自己改：scene.js（可直接編輯）';$('hn-log').innerHTML='改數字、刪一行、故意打錯字都可以，按 <b>▶ render</b> 真的執行。'}
-    else show(curI)}
+    else show(curG)}
   $('hn-edit').addEventListener('click',()=>setFree(!free));
   $('hn-run').addEventListener('click',()=>{const src=$('hn-ta').value,r=run(src);$('hn-err').hidden=true;
     if(r.err){showErr(r,src);$('hn-rt').textContent='自己跑：執行失敗';$('hn-log').innerHTML=`<span class="bad">${esc(r.err)}</span>（第 ${r.line} 行）`;return}
     drawScene(RC,r.p);const S=sc(r.p);$('hn-rt').textContent=`自己跑的結果・S = ${S.toFixed(2)}`;$('hn-log').innerHTML=`執行成功，相似度 <b>S = ${S.toFixed(2)}</b>。`});
-  function show(i){
-    init();curI=i;const o=ST[i];
+  function show(g){
+    init();curG=g;const ops=GR[g],i=ops[ops.length-1],o=ST[i],patch=ops.find(j=>ST[j].t==='apply_patch');curI=i;
     if(free){free=false;$('hn-edit').setAttribute('aria-pressed','false');$('hn-edit').textContent='自己改改看';$('hn-code').hidden=false;$('hn-ta').hidden=true;$('hn-runrow').hidden=true}
-    selNode(svg,o.n);hot(o.e);$('hn-log').innerHTML=o.log;
+    selNode(svg,o.n);hot(ops.flatMap(j=>ST[j].e));$('hn-log').innerHTML=ops.map(j=>ST[j].log).join('<br>');
     /* 程式欄 */
     let prev=null,curC=null;for(let j=0;j<=i;j++)if(ST[j].to!=null){prev=curC;curC=ST[j].to}
     const errHere=o.t==='render'&&o.res.err?o.res.line:0;
-    $('hn-call').textContent=o.t==='apply_patch'?`apply_patch scene.js（${o.a}）`:o.t==='render'?'render scene.js':o.t==='view_image'?`view_image（${o.a}）`:o.t==='finish'?'finish':'工作區 scene.js';
-    codeView(o.t==='apply_patch'?prev:null,curC,errHere);
+    $('hn-call').textContent=patch!=null?`apply_patch → render`:o.t==='render'?'render scene.js':o.t==='view_image'?`view_image（${o.a}）`:o.t==='finish'?'finish':'工作區 scene.js';
+    codeView(patch!=null?prev:null,curC,errHere);
     /* render 欄 */
     let k=0,bad=new Set(),lastR=-1;for(let j=0;j<=i;j++)if(ST[j].t==='render'){if(ST[j].res.err)bad.add(k);k++;lastR=j}
     pips(k,bad);$('hn-err').hidden=true;
@@ -239,7 +241,7 @@ SAFE('harness',()=>{
     if(o.look&&o.look.length){marks(RC.getContext('2d'),o.look,'#b3541e');marks(TC.getContext('2d'),o.look,'#b3541e')}
     $('hn-t').classList.toggle('look',!!o.tg||!!o.look);
     Rbox(i);
-    $('hn-tl').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===i);b.classList.toggle('done',j<i)});
+    $('hn-tl').querySelectorAll('button').forEach((b,j)=>{b.classList.toggle('on',j===g);b.classList.toggle('done',j<g)});
   }
   document.addEventListener('step',e=>{if(e.detail.id==='harness')show(e.detail.st-1)});
 });
@@ -263,12 +265,12 @@ SAFE('takeaway',()=>{
   const ic=[
     '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="6" y="30" width="86" height="70" rx="6" fill="#e8edf3"/><circle cx="34" cy="70" r="14" fill="#1f4fb5"/><rect x="52" y="54" width="28" height="32" fill="#b3541e"/><path d="M98 65h30" stroke="#1f4fb5" stroke-width="3"/><path d="M128 65l-9-6v12z" fill="#1f4fb5"/><rect x="134" y="22" width="92" height="86" rx="6" fill="#17202b"/><text x="140" y="46" font-size="11" fill="#ffd28a" font-family="monospace">circle(r=14)</text><text x="140" y="66" font-size="11" fill="#ffd28a" font-family="monospace">box(w=28)</text><text x="140" y="86" font-size="11" fill="#9fb5e3" font-family="monospace">render()</text>'+['執行','比對','編輯'].map((t,i)=>`<path d="M226 65L250 ${30+i*36}" stroke="#9aa8b8" stroke-width="2"/><rect x="252" y="${18+i*36}" width="62" height="26" rx="13" fill="#e3ebfa"/><text x="283" y="${36+i*36}" text-anchor="middle" font-size="14" fill="#1f4fb5" font-weight="700">${t}</text>`).join('')+'</svg>',
     '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="6" y="8" width="92" height="54" rx="6" fill="#fff3c4" stroke="#c99700"/><text x="52" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">原圖</text><text x="52" y="51" text-anchor="middle" font-size="13" fill="#17202b">＝答案卷</text><path d="M98 35h24" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M130 35l-10-6v12z" fill="#1f4fb5"/><rect x="131" y="8" width="84" height="54" rx="6" fill="#e3ebfa" stroke="#1f4fb5"/><text x="173" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f4fb5">小模型</text><text x="173" y="51" text-anchor="middle" font-size="13" fill="#1f4fb5">27B</text><path d="M215 35h16" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M239 35l-10-6v12z" fill="#1f4fb5"/><rect x="240" y="8" width="74" height="54" rx="6" fill="#17202b" stroke="#17202b"/><text x="277" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd28a">程式</text><text x="277" y="51" text-anchor="middle" font-size="13" fill="#ffd28a">渲染</text><rect x="92" y="98" width="136" height="42" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="160" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a4d">比對＝reward</text><path d="M52 62v57h30" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M91 119l-10-6v12z" fill="#1f4fb5"/><path d="M277 62v57h-39" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M229 119l10-6v12z" fill="#1f4fb5"/><path d="M173 98v-26" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M173 63l-6 10h12z" fill="#1f4fb5"/></svg>',
-    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="8" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="54" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">原圖</text><rect x="220" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="266" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">生成</text><path d="M104 39h112" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="7 5"/><text x="160" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4fb5">怎麼比？</text><rect x="8" y="88" width="96" height="46" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="56" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a4d">外觀</text><text x="56" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#1f7a4d">reward 有看</text><rect x="112" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="160" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">結構</text><text x="160" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒看</text><rect x="216" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="264" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">可編輯</text><text x="264" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒看</text></svg>',
+    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="8" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="54" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">原圖</text><rect x="220" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="266" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">生成</text><path d="M104 39h112" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="7 5"/><text x="160" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4fb5">怎麼比？</text><rect x="8" y="88" width="96" height="46" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="56" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a4d">外觀</text><text x="56" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#1f7a4d">reward 有看</text><rect x="112" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="160" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">結構</text><text x="160" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒直接量</text><rect x="216" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="264" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">可編輯</text><text x="264" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒直接量</text></svg>',
     '<div class="tk-slot"><b>Anatomy skill 例子</b><span>待補</span></div>'];
   const K=[
     ['把影像寫成程式，「理解」就變成可以執行、比對、編輯的東西。這是現在大模型的趨勢。','畫回去就能對答案、一份程式導出所有標註、改一行就換畫面。論文 Tables 1–6 裡，GPT、Claude、Gemini、Kimi、Qwen 等前沿模型都有成績。',['verify','labels','space','edit']],
-    ['把影像本身當答案卷，小模型也能學會用程式準確描述圖片（CodingDINO）。','Reward 只拿渲染結果和原圖比，不需人工標註。SFT → SFT＋RL：VFIG-Bench 渲染成功率 0.488 → 1.000，3D 外觀 SigLIP2 0.449 → 0.887。27B 的 CodingDINO 在 12 項主指標中有 10 項第一。',['name','harness','reward','reward3d']],
-    ['生成圖片大家都會，重點會放在如何評估程式化生成的結果：Reward 怎麼設計。','RL 使 SSIM 由 0.860 升至 0.919，但 reward 未直接涵蓋的 TreeBLEU（0.370 → 0.353）、Clean（0.718 → 0.701）小幅下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
+    ['把影像本身當答案卷，小模型也能學會把圖片寫成程式（CodingDINO）。','Reward 只拿渲染結果和原圖比，不需人工標註。SFT → SFT＋RL：VFIG-Bench 渲染成功率 0.488 → 1.000，3D 外觀 SigLIP2 0.449 → 0.887。27B 的 CodingDINO 在 12 項主指標中有 10 項第一。',['name','harness','reward','reward3d']],
+    ['生成圖片大家都會，關鍵在兩件事：訓練時 reward 獎勵什麼，訓練後 benchmark 量什麼。','RL 使 SSIM 由 0.860 升至 0.919，但 reward 未直接涵蓋的 TreeBLEU（0.370 → 0.353）、Clean（0.718 → 0.701）小幅下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
     ['生成出來的東西，如何符合物理規則，值得研究。','',[]]];
   $('tk').innerHTML=K.map(([t,ev,pg],i)=>`<div class="tkc" role="button" tabindex="0" aria-expanded="false" data-i="${i}"><span class="n">${'①②③④'[i]}</span><h3>${t}</h3>${ic[i]}${ev?`<div class="ev"><b>依據</b><span>${ev}</span><div class="pg">${pg.map(id=>`<span data-goid="${id}" role="link" tabindex="0" title="${esc(short(S[pageNo(id)-1]))}">第 ${pageNo(id)} 頁</span>`).join('')}</div></div>`:''}</div>`).join('');
   const tog=c=>{const o=!c.classList.contains('on');c.classList.toggle('on',o);c.setAttribute('aria-expanded',String(o))};
