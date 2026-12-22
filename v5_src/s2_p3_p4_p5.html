@@ -1,21 +1,11 @@
-<!-- ===== 3 交棒 ===== -->
-<section class="slide" id="handoff" data-part="3" data-min="0.5" data-short="Without training（同事）">
+<!-- ===== 3 免訓練 ===== -->
+<section class="slide" id="handoff" data-part="3" data-min="0.5" data-short="Without training">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">Without training：Anatomy skill<span class="en">Training-free Approach</span></h2>
-<p class="s-thesis">不改模型權重，靠<b>提示、工具與流程</b>讓前沿模型把影像寫成程式。主講：（同事）</p></header>
-<div class="s-body">
-  <div class="col"><div class="fig grow">
-    <div class="fig-title"><span>兩條路：經驗放在哪裡？</span><div class="seg" id="ho-btn" role="group" aria-label="切換"><button type="button" data-m="free" aria-pressed="true">不訓練</button><button type="button" data-m="train" aria-pressed="false">訓練</button></div></div>
-    <svg class="flowsvg" id="ho-svg" viewBox="0 0 860 420" role="img" aria-label="不訓練與訓練兩條路的比較圖"></svg>
-    <p class="step-text" id="ho-txt"></p>
-  </div></div>
-  <div class="col">
-    <div class="card"><h4>這一段由同事介紹</h4><p class="bigword">Anatomy skill</p><p>demo 連結：（待補）</p></div>
-    <div class="card key"><h4>交棒回來的問題</h4><p class="bigword">前沿模型沒看過我們的影像（TEM），怎麼辦？</p><p>答案的方向：<b>用影像本身當 reward</b>，在自家資料上訓練 → Part 4。</p></div>
-  </div>
+<h2 class="s-title">Without training<span class="en">Training-free Approach</span></h2></header>
+<div class="s-body full one-line">
+  <p>不改模型權重，<br>靠<b>提示、工具與流程</b>，<br>讓前沿模型把 spec 寫成<br><strong>Image as Executable Code</strong></p>
 </div>
-<footer class="s-foot"><span class="src">示意圖為本報告自製</span></footer>
-<aside class="nt"><p>以上都假設程式已經寫好了；程式從哪來？有兩條路。這一頁交棒給同事。切換「不訓練」「訓練」：兩條路的迴圈一樣，差別在經驗有沒有寫回權重。</p><p>同事講完後回到這頁，用右下的問題接到 Part 4：大模型沒看過我們的影像時，能不能用影像本身當回饋來訓練？</p></aside>
+<aside class="nt"><p>前面都假設程式已經寫好了；程式從哪來？第一條路是不改模型權重，靠提示、工具與流程，讓前沿模型把 spec 寫成 image as executable code。</p><p>下一頁換另一條路：把經驗訓練進模型的權重。</p></aside>
 </section>
 
 <!-- ===== 4-1 名字 ===== -->
@@ -64,7 +54,7 @@
  </div>
 </div>
 <footer class="s-foot"><span class="src">資料：CodingDINO §3[^cdm]；比較圖：附錄 Fig. 6–8[^cdq]，CC BY 4.0，裁切自原圖</span></footer>
-<aside class="nt"><p>同事最後問的是：怎麼在自家資料上訓練？要用影像當 reward，先要有一個不用訓練的評審，這就是名字裡的 DINO。</p><p>先切 DINO：同一張圖做兩種裁切，學生和老師 encoder 的特徵要一致，被訓練的是 encoder。</p><p>再切 CodingDINO：模型把圖寫成程式，執行後的畫面和原圖，用凍結的 DINO 比像不像，分數拿去更新寫程式的模型。</p><p>一句話：DINO 從被訓練的主角，變成打分數的評審。</p><p>講完名字，看右下的小圖：這樣練出來的 CodingDINO 只有 27B，同一張輸入，並排原圖、CodingDINO（藍框）、老師 DeepSeek-V4.1-Flash、還沒訓練的 Qwen3.8-27B。划船是論文原文的觀察：CodingDINO 保留了船的斜向和槳的排列，DeepSeek 把斜向畫反，Qwen 幾乎畫成側面。</p><p>想多看就按「放大比較」：九組例子，含 Blender 掛鉤、HTML 頁面和 SVG 流程圖。重點是 Qwen3.8-27B 那張和藍框那張是同一個模型，差別全來自訓練；論文的表格裡，它在六個評測中有五個能和 GPT-6 Astra、Opus 5.5 這類前沿模型相當（分數這裡不放，被問到再查 Table 1–6）。所以接下來要看：它到底是怎麼練出來的？</p></aside>
+<aside class="nt"><p>另一條路是訓練。要用影像當 reward，先要有一個不用訓練的評審，這就是名字裡的 DINO。</p><p>先切 DINO：同一張圖做兩種裁切，學生和老師 encoder 的特徵要一致，被訓練的是 encoder。</p><p>再切 CodingDINO：模型把圖寫成程式，執行後的畫面和原圖，用凍結的 DINO 比像不像，分數拿去更新寫程式的模型。</p><p>一句話：DINO 從被訓練的主角，變成打分數的評審。</p><p>講完名字，看右下的小圖：這樣練出來的 CodingDINO 只有 27B，同一張輸入，並排原圖、CodingDINO（藍框）、老師 DeepSeek-V4.1-Flash、還沒訓練的 Qwen3.8-27B。划船是論文原文的觀察：CodingDINO 保留了船的斜向和槳的排列，DeepSeek 把斜向畫反，Qwen 幾乎畫成側面。</p><p>想多看就按「放大比較」：九組例子，含 Blender 掛鉤、HTML 頁面和 SVG 流程圖。重點是 Qwen3.8-27B 那張和藍框那張是同一個模型，差別全來自訓練；論文的表格裡，它在六個評測中有五個能和 GPT-6 Astra、Opus 5.5 這類前沿模型相當（分數這裡不放，被問到再查 Table 1–6）。所以接下來要看：它到底是怎麼練出來的？</p></aside>
 </section>
 
 <!-- ===== 4-2 Agent 迴圈 ===== -->
@@ -92,56 +82,56 @@
     <div class="fig hn-tcol">
       <div class="fig-title"><span>目標 target.png</span></div>
       <canvas id="hn-t" width="480" height="320" aria-label="目標影像：海邊的房子、樹、太陽和帆船"></canvas>
-      <p class="mini">S＝和目標的相似度（示意，非 DINO）</p>
+      <p class="mini">S＝和目標的相似度（顏色分布＋版面）</p>
     </div>
   </div>
   <ol class="hn-tl" id="hn-tl" aria-label="這條軌跡的工具呼叫"></ol>
 </div>
-<footer class="s-foot"><span class="src">資料：CodingDINO §3、附錄 B.2[^cdm]；回合內容為示意，程式由頁面即時執行、分數即時計算</span></footer>
+<footer class="s-foot"><span class="src">資料：CodingDINO §3、附錄 B.2[^cdm]；程式由頁面即時執行、分數即時計算</span></footer>
 <aside class="nt"><p>這一頁把一條 rollout 從頭跑到尾。左邊是工作區裡的 scene.js，中間是 render 的結果，右邊是目標和每次 render 的分數。程式是頁面真的執行出來的，不是預先畫好的圖。</p><p>依序：看目標 → 寫初版 → render → 看圖發現船頭反了、少一棵樹、太陽太小 → 修改時漏了一個括號 → render 回傳錯誤 → 補括號 → 再 render → 放大看太陽 → 修 → 再 render → 夠像 → finish。</p><p>規則重點：最後一次修改之後一定要 render 過才能交；按右下「改完沒 render 就交」可以看到 reward 直接變 0。跑完可以按「自己改改看」，現場改數字再 render。</p></aside>
 </section>
 
-<section class="slide" id="ptmap" data-part="5" data-min="1.5" data-short="Post-training 導覽" data-steps="7">
+<section class="slide" id="ptmap" data-part="5" data-min="1.5" data-short="Post-training 流程總覽" data-steps="7">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">用我們的截面，走一遍 CodingDINO 的訓練<span class="simtag">教學模擬</span><span class="en">Post-training</span></h2>
-<p class="s-thesis">論文<b>沒有用 TEM 訓練</b>；這裡把它的兩階段流程套在模擬截面上：<b>先模仿老師（SFT），再用重建分數自己練（GRPO）</b>。點頁碼可直接跳段。</p></header>
+<h2 class="s-title">兩階段 post-training：SFT → Agentic GRPO<span class="en">Overview</span></h2>
+<p class="s-thesis">先以 <b>teacher 軌跡做 SFT</b>，再以<b>重建一致性為 reward 做 agentic GRPO</b>。論文未使用 TEM 資料，此處以截面任務說明流程；點選頁碼可跳至該節。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO 方法與延伸說明[^cdm][^cd3]　｜　瀏覽器繪圖 · 模擬評分與訓練</span></footer>
-<aside class="nt"><p>上一頁一條 rollout 會跑了；這一頁換成我們的截面，看訓練怎麼讓模型越寫越好。先講清楚：論文的 benchmark 都不是顯微影像，這裡是用模擬截面當教具。</p><p>上排跟著老師做，下排是學生自己做的八次嘗試。四個頁碼可直接跳頁。論文實測數字（VFIG 渲染成功率 0.650 → 0.488 → 1.000）放在第 15 頁。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO 方法與延伸說明[^cdm][^cd3]</span></footer>
+<aside class="nt"><p>CodingDINO 的 post-training 分兩階段。第一階段用 DeepSeek-V4.1-Flash 的有效軌跡對 Qwen3.8-27B 做 SFT；第二階段以 SFT checkpoint 為初始 policy，在 harness 裡做 agentic GRPO。</p><p>上排是 SFT 的資料流，下排是 RL 迴圈：取樣、計算 reward、更新、再取樣。先說明：論文的訓練與 benchmark 都不是顯微影像，截面只是用來說明流程。</p><p>接下來依序看 SFT、reward 的設計與評測，最後看這種 reward 的限制。GRPO 的更新細節在備用頁，點圖上的 GRPO 可以跳過去。</p></aside>
 </section>
 
 <section class="slide" id="sft" data-part="5" data-min="1.5" data-short="① Supervised Fine-tuning" data-steps="5">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">老師畫錯了，學生也要學怎麼修<span class="simtag">教學模擬</span><span class="en">① Supervised Fine-tuning</span></h2>
-<p class="s-thesis">老師跑出來的整條軌跡就是教材：<b>結構</b>（層數、直柱、尺寸）和<b>成像條件</b>（對比、條紋）分開看；<b>紫色</b>是學生要學的動作，<b>灰色</b>是環境回傳。</p></header>
+<h2 class="s-title">SFT：以 teacher 的完整修正軌跡為監督<span class="en">① Supervised Fine-tuning</span></h2>
+<p class="s-thesis">監督涵蓋每一輪的<b>生成、修正與工具呼叫</b>，不只最終程式。Loss 只計 <b>teacher 的動作 token</b>；目標影像、渲染結果與錯誤訊息僅作為 context。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO 方法說明[^cdm]、Table 3[^cd3]　｜　教學模擬：截面與操作為示意腳本</span></footer>
-<aside class="nt"><p>上一頁的地圖先從老師開始。論文裡老師是 DeepSeek-V4.1-Flash，學生是 Qwen3.8-27B；最後成功執行、渲染完整的提交才保留，過程中的修錯也會被學。這裡的操作是教學腳本。</p><p>五步：初稿 → 渲染比對（多一層、缺直柱、對比過強）→ 改層數（出現條紋、右上層太薄）→ 放大改尺寸 → 篩選。右側兩欄把「結構」和「成像條件」分開。Loss 標記預設打開：紫色算 loss，灰色是工具回傳、不算 loss。</p><p>右下是論文實測：VFIG 的 render 成功率 SFT 後從 0.650 掉到 0.488，RL 之後到 1.000。只模仿不夠，下一步要有一把尺。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO 方法說明[^cdm]、Table 3[^cd3]</span></footer>
+<aside class="nt"><p>Teacher 是 DeepSeek-V4.1-Flash，policy 是 Qwen3.8-27B。只保留最終提交通過執行與渲染檢查的軌跡，但中途的失敗與修正會保留，所以 policy 學得到如何依回饋修正。</p><p>五步：初稿、渲染比對、修正結構、修正尺寸、篩選。時間軸上紫色計入 loss，斜線是 context。右側把結構誤差和成像條件分開列，後面談 reward 時會用到。</p><p>（備查）論文設定：context 204,800 tokens，peak learning rate 10⁻⁵，cosine 降至 10⁻⁶；另有 multi-token prediction 輔助 loss，總權重 0.1。</p><p>右下是論文數字：SFT 後 SSIM 上升，但 render rate 從 0.650 降到 0.488。模仿無法直接最佳化可執行性，這是第二階段用 RL 的動機。</p></aside>
 </section>
 
-<section class="slide" id="reward" data-part="5" data-min="2" data-short="② Reward" data-steps="4">
+<section class="slide" id="reward" data-part="5" data-min="2.5" data-short="② Reward 與評測 · 2D" data-steps="4">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">2D 和 3D 重建，分數怎麼算？<span class="en">② CodingDINO Reward</span></h2>
-<p class="s-thesis">要超越老師，得先有一把尺：所有程式都比<b>兩組凍結 DINO 的外觀特徵</b>，只有 <b>Three.js 和 Blender</b> 再加相對深度。</p></header>
+<h2 class="s-title">2D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 2D</span></h2>
+<p class="s-thesis"><b>Training reward</b> 是 GRPO 的最佳化目標，只比<b>全圖外觀特徵</b>；<b>benchmark evaluation</b> 在訓練後進行，另外衡量<b>局部結構、輪廓、DOM 與可編輯性</b>。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3 式 (3)[^cdr] · Fig. 1[^cdf1]　｜　公式依原文，試算值為示例；截面示範用 4×4 灰階玩具 R（非 DINO）</span></footer>
-<aside class="nt"><p>先點掉任一提交條件，整條即為零分。每次修改後都得重跑最後版本。2D 與 3D 的差別由程式類型決定，即使畫面有立體感，SVG 仍走雙外觀分支。</p><p>兩個凍結模型分別比較目標與生成的 CLS 向量（整幀縮到 448 × 448，取最後一層 CLS）。示例用 0.92、0.82，平均 0.87。Three.js 和 Blender 再用 Depth Anything V2 Small 各估相對深度，兩圖獨立減掉中位數、除以平均絕對偏差加 10⁻⁶，再取逐像素絕對差的平均。誤差 0.96 對應 d = 0.52，三項平均約 0.753。</p><p>最後一步換成截面：初稿明明多一層，玩具 R 仍接近 1。整張灰階的相似度對層數不敏感，第 17 頁的 #02 會再遇到。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 2、3、6[^cdt] · Table 7[^cd7] · 圖 Fig. 1[^cdf1]</span></footer>
+<aside class="nt"><p>這兩頁請先分清兩個量。Training reward 是 RL 階段每條 rollout 的 terminal reward，由 GRPO 最大化，直接影響權重。Benchmark evaluation 是訓練完成後，用各 benchmark 的官方指標評測，不參與更新。頁面上方的標籤會標出目前在講哪一個。</p><p>第 1 步：有效性檢查 v(τ)。任一條件不成立，R = 0。通過後依程式類型計算相似度；SVG 即使畫的是立體物件，仍走 2D 分支。</p><p>第 2 步：兩張影像縮至 448 × 448，分別經凍結的 DINOv2-L 與 DINOv3-L/16，取最後一層 CLS 計算 cosine，再等權平均。</p><p>第 3 步：切換五種候選，看指標的敏感度。「全部改成 path」渲染結果完全相同，影像類指標滿分，但 Clean 為 0。四個數值由頁面即時計算，SSIM 是 8 × 8 視窗的簡化版。</p><p>第 4 步：左圖是 reward 消融，各自從同一個 SFT checkpoint 重訓 RL；右圖比較 SFT 與 SFT＋RL，隔離 RL 的貢獻。SSIM、Edge F1、VisualScore 上升，TreeBLEU 由 0.370 降至 0.353，Clean 由 0.718 降至 0.701，降幅不大，但方向相反。</p><p>（備查）為何不和 Qwen3.8-27B 直接比：那個差異同時包含 harness、SFT 與 RL。另外，2D reward 不含深度項，但 Table 7 加入深度後 2D 指標也有變化，論文未說明原因；可能來自 2D、3D 任務共用同一個 policy，這是推測。</p></aside>
 </section>
 
-<section class="slide" id="grpo" data-part="5" data-min="2" data-short="③ Agentic GRPO" data-steps="8">
+<section class="slide" id="reward3d" data-part="5" data-min="2.5" data-short="② Reward 與評測 · 3D" data-steps="4">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">同一張截面，八次嘗試怎麼一起學？<span class="simtag">教學模擬</span><span class="en">③ Agentic GRPO</span></h2>
-<p class="s-thesis">八條軌跡各得一個最終分數，和<b>其餘七條的平均</b>比，決定加強或抑制。但灰階分數會<b>加強層數錯的 #02</b>：按「改用 region mask 重算」看差別。</p></header>
+<h2 class="s-title">3D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 3D</span></h2>
+<p class="s-thesis"><b>Training reward</b> 加入相對深度，但仍由<b>2D 渲染圖</b>計算；<b>benchmark evaluation</b> 直接衡量<b>點雲、表面距離與拓樸</b>。外觀一致不保證幾何正確。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO §3.3[^cdr]、方法說明[^cdm]　｜　教學模擬：玩具 R 與 region mask IoU 皆由頁面即時計算</span></footer>
-<aside class="nt"><p>前四步看八條軌跡並行，點任一張小圖可回看單條軌跡。第 5 步起改成依 R 排序的長條，灰線是組平均。第 6 步看 advantage：Âᵢ = (Rᵢ − 其餘七條平均) / (組內樣本標準差 + 10⁻⁶)，也就是 leave-one-out baseline。</p><p>第 7 步是這一頁的重點：紅框的 #02 還是三層，卻拿 0.98、被加強。按「改用 region mask 重算」，同八條改算每層 mask 的 IoU，#02 轉為抑制；噪點、霧化這些成像條件不再影響分數。這就是第 19 頁的做法。</p><p>最後一步：整條軌跡共用同一個 Â，終局分數分不出哪一步改對了；要驗證某一步，就固定其他條件，分別重跑保留與撤回該修改的版本。這項額外檢查不在論文的 GRPO 更新裡。論文設定為 128 張圖各 8 條，共 1,024 條軌跡。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO 附錄 B.3 式 (3)[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 1、4、5[^cdt] · Table 7[^cd7] · 圖 Fig. 1[^cdf1]</span></footer>
+<aside class="nt"><p>同樣兩個量，換成 Three.js 與 Blender。前兩步是 training reward，後兩步是 benchmark evaluation。</p><p>第 1 步：兩張圖各自以 Depth Anything V2 Small 估計相對深度，減去中位數，除以對中位數的平均絕對偏差加 10⁻⁶，再計算 d = clip(1 − 平均絕對差 / 2, 0, 1)。拖動縮放與平移，d 維持 1；移動後方方塊，d 才下降。</p><p>第 2 步：三項等權平均。外觀同為 0.92 與 0.82，加入 d = 0.52 後，R 由 0.870 變為 0.753。影片在對齊的時間點逐幀計算後取平均。</p><p>第 3 步：3DHarnessBench 直接評估 3D 輸出。馬克杯的例子以實心體計算 Betti 數：手把未連接時外觀差異很小，誤差卻是 1.0。</p><p>第 4 步：加入深度後，Betti 平均誤差降低 45.6%，影片的 velocity 與 AF 上升，Chamfer 大致不變。右圖 SFT → SFT＋RL：外觀與 Chamfer 大幅改善，Betti 官方中位數只從 1.000 降至 0.971。左圖是平均值，右圖是中位數，不可直接比較。</p><p>小結：reward 涵蓋哪些性質，決定 RL 能穩定改善什麼。下一頁看只比外觀的 reward 會漏掉什麼。GRPO 的更新細節在最後的備用頁。</p></aside>
 </section>
 
-<section class="slide" id="hack" data-part="5" data-min="2" data-short="Challenge · 局部 vs 全局" data-steps="2">
+<section class="slide" id="hack" data-part="5" data-min="2" data-short="③ Reward 的限制" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">畫得像，量得準嗎？<span class="simtag">教學模擬</span><span class="en">Challenge · Local vs Global</span></h2>
-<p class="s-thesis">三張看起來都對：只憑畫面挑不出<b>右上層厚度</b>最準的那張；改用<b>局部尺寸</b>或<b>全局結構</b>驗收，還會選出不同的贏家。</p></header>
+<h2 class="s-title">外觀滿分，尺寸和結構仍可能是錯的<span class="en">③ Limits of Appearance Reward</span></h2>
+<p class="s-thesis">同樣三個候選，換一種量法，最佳答案就不同。所以 reward 要<b>同時看尺寸與結構</b>，不能只看外觀。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">教學模擬 · 截面幾何以 px 量測 · IoU 與厚度由截面參數即時算出</span></footer>
-<aside class="nt"><p>先讓大家舉手選：哪一張的右上層厚度最接近 GT？揭曉後，A 的厚度少了 12 px；B 厚度正確，但片層間距從 76 縮到 55 px。全域相似度三張都很接近。</p><p>第二步切「局部／全局」：只驗厚度 B 勝，看全部片層的 IoU 換 A 勝。兩者都要驗，下一頁用 region mask 把局部和全局一起算。</p><p>（備查，不上投影片）單一視角的深度歧義：正面相同，側面可能差很多；多花的 render 次數不會直接扣分，最終分數只看最後提交。</p></aside>
+<footer class="s-foot"><span class="src">截面幾何以 px 量測 · IoU 與厚度由截面參數即時算出</span></footer>
+<aside class="nt"><p>這一頁用同一張表，每一步多量一件事，看三個候選誰比較好。</p><p>第 1 步，看外觀：三個候選的全域灰階相似度四捨五入都是 1.00。可以先問大家：哪一個的右上層厚度是對的？</p><p>第 2 步，量厚度：CD 是 critical dimension，這裡指右上層厚度，GT 是 74 px。B 是 74，完全正確；A 是 62，少 12；C 是 54，少 20。</p><p>第 3 步，量整體結構：算全部片層的 mask IoU，最佳的換成 A。B 厚度雖然對，但層間距從 76 縮成 55 px，上面那層整個往下移。</p><p>小結：沒有一個候選兩項都最好，只看一項就會選錯。第 11 頁的 region mask 驗收就是這樣做：把 IoU、邊界和 CD 一起算進 reward。下一頁收斂成四點。</p><p>（備查）這裡的外觀分數是 4×4 灰階 cosine，不是論文的 DINO 分數。單一視角另有深度歧義：正面相同，側面可能差異很大。</p></aside>
 </section>

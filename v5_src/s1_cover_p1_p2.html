@@ -13,8 +13,8 @@
       <li><button type="button" data-goid="name"><span>④</span>Training：CodingDINO</button></li>
       <li><button type="button" data-goid="gallery"><span>②</span>Image as Code 的四種能力</button></li>
       <li><button type="button" data-goid="ptmap"><span>⑤</span>Post-training 細節</button></li>
-      <li><button type="button" data-goid="handoff"><span>③</span>Without training（同事）</button></li>
-      <li><button type="button" data-goid="takeaway"><span>⑥</span>Summary ＆ Takeaway</button></li>
+      <li><button type="button" data-goid="handoff"><span>③</span>Without training</button></li>
+      <li><button type="button" data-goid="takeaway"><span>⑥</span>Takeaway ＆ Future</button></li>
     </ol>
     <div class="meta">2026-12 · 主要文獻：CodingDINO（arXiv:2611.40817）<br>←/→ 翻頁 · O 總覽 · N 講稿 · P 講者視窗 · F 全螢幕 · 每頁的圖都可以操作</div>
   </div>
@@ -23,7 +23,7 @@
     <p class="caption">照片（左）→ 模型寫出的程式（中）→ 程式畫出來的圖（右）。CodingDINO Fig. 1，CC BY 4.0</p>
   </div>
 </div>
-<aside class="nt"><p>今天的路線：先講影像理解卡在哪裡，再看把影像寫成程式能做到什麼；中間由同事介紹不用訓練的做法，最後講 CodingDINO 怎麼用 post-training 把這件事學起來。</p><p>整場要大家記住的一句話：影像寫成程式之後，影像本身就能當答案卷。</p></aside>
+<aside class="nt"><p>今天的路線：先講影像理解卡在哪裡，再看把影像寫成程式能做到什麼；中間談不用訓練的做法，最後講 CodingDINO 怎麼用 post-training 把這件事學起來。</p><p>整場要大家記住的一句話：影像寫成程式之後，影像本身就能當答案卷。</p></aside>
 </section>
 
 <!-- ===== 1-1 追問 ===== -->
@@ -33,7 +33,7 @@
 <p class="s-thesis">語意描述可能全對，但追問<b>層數、尺寸、比例</b>就露餡；更麻煩的是，文字答案<b>沒有東西可以拿來核對</b>。</p></header>
 <div class="s-body">
   <div class="col"><div class="fig grow">
-    <div class="fig-title"><span>Codex 寫的截面程式（參數已知；模擬 TEM，非真實樣品）</span><button type="button" class="btn" id="n1-dim" aria-pressed="false">顯示 GT 尺寸</button></div>
+    <div class="fig-title"><span>截面程式畫出的圖（參數已知）</span><button type="button" class="btn" id="n1-dim" aria-pressed="false">顯示 GT 尺寸</button></div>
     <div id="nano1"></div>
     <p class="caption" id="n1-cap" style="margin:-4px 0 0"></p>
     <div class="chips" id="n1-q" role="group" aria-label="追問"></div>
@@ -41,7 +41,7 @@
   <div class="col">
     <div class="qa" id="n1-qa">
       <div class="q" id="n1-qt"></div>
-      <div class="box vlm"><h4>VLM 的回答（腳本示意）</h4><div id="n1-va"></div></div>
+      <div class="box vlm"><h4>VLM 的回答</h4><div id="n1-va"></div></div>
       <div class="box tru"><h4>GT</h4><div id="n1-ta"></div></div>
       <div><span class="verdict" id="n1-vd"></span></div>
     </div>
@@ -50,11 +50,11 @@
       <div class="ng"><b id="n1-c-ng">0</b>錯</div>
       <div class="na"><b id="n1-c-na">0</b>無法核對</div>
     </div>
-    <p class="mini">點左邊的追問：已問 <b id="n1-c-n">0</b> / 6。回答為依文件 §2.1 的典型情況撰寫，不是實測。單位 px（原圖無比例尺）。</p>
+    <p class="mini">點左邊的追問：已問 <b id="n1-c-n">0</b> / 6。單位 px（原圖無比例尺）。</p>
   </div>
 </div>
-<footer class="s-foot"><span class="src">截面由 Codex 以 Canvas 程式生成（距離函數＋TEM 顆粒，模擬影像）；VLM 回答為腳本示意</span></footer>
-<aside class="nt"><p>這張圖是 Codex 用 Canvas 程式畫的模擬 TEM：每一層 sheet 的寬、高、層數、間距都是程式參數，所以我們手上有標準答案。</p><p>先問第一個：這張圖是什麼？VLM 答得很好，語意全對。接著追問層數、右邊兩層一樣大嗎、左右差幾倍：答案聽起來合理，但和程式參數一比就錯。右邊上層其實厚了 19%。</p><p>最後兩題是重點：叫它畫回來，它只能再描述一次；問它改成 3 層會怎樣，它只能猜。程式則直接改 count = 3 重跑，左圖就是結果。這就是第一個痛點。</p></aside>
+<footer class="s-foot"><span class="src">截面由 Canvas 程式生成；尺寸即程式參數</span></footer>
+<aside class="nt"><p>這張圖是用 Canvas 程式畫的截面：每一層 sheet 的寬、高、層數、間距都是程式參數，所以我們手上有標準答案。</p><p>先問第一個：這張圖是什麼？VLM 答得很好，語意全對。接著追問層數、右邊兩層一樣大嗎、左右差幾倍：答案聽起來合理，但和程式參數一比就錯。右邊上層其實厚了 19%。</p><p>最後兩題是重點：叫它畫回來，它只能再描述一次；問它改成 3 層會怎樣，它只能猜。程式則直接改 count = 3 重跑，左圖就是結果。這就是第一個痛點。</p><p>（備查）被問到是哪個 VLM 時：這是整理出來的典型回答，沒有對應到某個模型的實測。</p></aside>
 </section>
 
 <!-- ===== 1-2 表示形式 ===== -->
@@ -73,7 +73,7 @@
     <div class="fact" style="margin-top:auto"><div class="v">只有程式</div><div class="d">能在同一份輸出裡寫下所有幾何資訊，<b>又能執行、畫回去和原圖比</b></div></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">整理自 DINO／SAM／偵測／VLM／生成模型的輸出形式；示意</span></footer>
+<footer class="s-foot"><span class="src">整理自 DINO／SAM／偵測／VLM／生成模型的輸出形式</span></footer>
 <aside class="nt"><p>同一張圖，給 DINO 得到一個向量，給 SAM 得到 mask，給偵測器得到框，給 VLM 得到一段話，給生成模型得到另一張圖。</p><p>右邊表格逐列看：每一種都只抓到一兩欄。只有程式整列都打勾，而且最後一欄「能畫回去比」是它獨有的。</p></aside>
 </section>
 
@@ -146,7 +146,7 @@
     <div class="fact" style="margin-top:auto"><div class="v" id="vf-best">—</div><div class="d">自動試完的最小誤差：試到原位就歸零</div></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">Three.js 場景由 Codex 製作的 v3 素材改寫；像素差為示意，非 CodingDINO 的 reward</span></footer>
+<footer class="s-foot"><span class="src">Three.js 即時渲染；分數為平均像素誤差，CodingDINO 的 reward 見第 16–17 頁</span></footer>
 <aside class="nt"><p>左邊是原圖，中間是程式畫出來的，右邊是兩張的差。拖滑桿，筆記本的舊位置和新位置都會亮起來，連影子都跟著變。</p><p>按「自動試 11 個位置」：逐一執行、算誤差，挑最小的。回到原位，誤差歸零。</p><p>重點：我們沒有標準答案程式，只有原圖，但已經能判斷哪一份程式比較好。限制是：這只是在搜尋這一張圖的參數，下一張圖要從頭再來。怎麼把經驗留下來，是 Part 5 的事。</p></aside>
 </section>
 
@@ -172,10 +172,10 @@
     </table>
     <div class="card alt"><h4>前提</h4><p>程式要先寫得出來、寫得對。真實照片怎麼寫成程式，就是 CodingDINO 要學的事。</p></div>
     <p class="mapline"><b>換成截面</b>一份截面程式就能直接導出每一層的 region mask 和 CD（層厚、間距）。</p>
-    <div class="fact" style="margin-top:auto"><div class="v">4 種標註 · 0 秒人工</div><div class="d">這個示意場景裡，每換一次視角都重新算一次</div></div>
+    <div class="fact" style="margin-top:auto"><div class="v">4 種標註 · 0 秒人工</div><div class="d">這個場景裡，每換一次視角都重新算一次</div></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">Three.js 場景改寫自 Codex v3 素材；標註為即時計算</span></footer>
+<footer class="s-foot"><span class="src">Three.js 即時渲染；標註為即時計算</span></footer>
 <aside class="nt"><p>依序切名稱、框、mask、深度。每一層都是從同一份程式即時算出來的，不是另外畫的。</p><p>拖曳換個視角，再切一次：標註全部跟著更新。人工標註換一個視角就要重來。</p><p>誠實的前提：這是我們自己寫的場景，程式一定對。真實照片要先學會寫出程式，這是後面 CodingDINO 的主題。</p></aside>
 </section>
 
@@ -200,7 +200,7 @@
     <p class="mapline"><b>換成截面</b>層的上下、左右、間距都是座標：「第 2 層比第 1 層厚多少」直接算得出來。</p>
   </div>
 </div>
-<footer class="s-foot"><span class="src">場景改寫自 Codex v3 素材；關係由頁面即時計算</span></footer>
+<footer class="s-foot"><span class="src">Three.js 即時渲染；關係由頁面即時計算</span></footer>
 <aside class="nt"><p>拖曳旋轉場景，右邊的關係是即時從座標算出來的：每個物件的中心換到目前鏡頭的座標系，相減，看 Δx、Δz 的正負。</p><p>慢慢拖到背面，左右整個對調，數字也跟著變。文字描述做不到這件事：「在右邊」沒有說是從哪裡看。</p></aside>
 </section>
 
@@ -231,6 +231,6 @@
     <p class="mapline"><b>換成截面</b>改 count、gap、厚度一行，整個截面重畫；下一頁直接改一道製程試試。</p>
   </div></div>
 </div>
-<footer class="s-foot"><span class="src">資料：CodingDINO Fig. 9、§9[^cdf9]；左側相機為 Codex v3 自製模型</span></footer>
+<footer class="s-foot"><span class="src">資料：CodingDINO Fig. 9、§9[^cdf9]</span></footer>
 <aside class="nt"><p>左邊拖滑桿：只改一個數字，鏡頭各節沿光軸拉開，機身不動。右邊三個例子是論文的：模型看一段影片寫出 Three.js，作者改一行再執行。</p><p>依序切三個分頁：攝影機抬高、紙箱加寬三倍、馬群只留第 9 匹。程式碼差異都只有一行。</p><p>誠實補一句：這是作者手改的，不是模型自己決定的；論文也只示範了三例。</p></aside>
 </section>

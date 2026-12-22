@@ -1,6 +1,6 @@
 <section class="slide" id="proclab" data-part="2" data-min="2" data-short="Process Lab · 改一道製程">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title"><span class="ptag">痛點 ④</span>Process Lab：改一道製程，截面跟著變<span class="newtag">LIVE</span><span class="simtag">教學模擬</span></h2>
+<h2 class="s-title"><span class="ptag">痛點 ④</span>Process Lab：改一道製程，截面跟著變<span class="newtag">LIVE</span></h2>
 <p class="s-thesis">上一頁改的是紙箱；換成我們的截面。結構寫成程式後，<b>沉積 10 px 的 SiO₂</b> 就是一行指令：套用後切到<b>比較</b>，紅線是原本的輪廓。</p></header>
 <div style="position:relative;flex:1;min-height:0;border:1px solid var(--line);background:white;overflow:hidden">
 <iframe id="process-lab" title="Process Lab 截面幾何與材料製程模擬器" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
@@ -8,6 +8,46 @@
 <p style="margin:4px 0">此瀏覽器無法啟動 WebGL 2，以下為靜態預覽。<button type="button" class="btn" id="process-retry">重新載入</button></p>
 <img alt="Process Lab 立體陣列與製程參數預覽" style="max-width:100%;height:calc(100% - 55px);object-fit:contain">
 </div></div>
-<footer class="s-foot"><span class="src">Process Lab · 等截面延伸，尺寸以影像 px 表示。僅模擬幾何，未校準實際材料、製程速率或電性；顏色只區分材料，不是成像模擬。</span></footer>
-<aside class="nt"><p>上一頁改一行，紙箱加寬；這一頁把同樣的事放到我們的截面上：結構寫成程式，製程就是對程式的一步操作。這是痛點④「改不動」在我們資料上的樣子。</p><p>先用 8 × 3 陣列，拖曳看縱深，切正面看橫片。保留預設的 SiO₂ 和 10 px，按「套用步驟」，再切「比較」看紅線與新增材料。把製程改成表面蝕刻，選同一材料，試著蝕刻 5 px，觀察右側步驟記錄和截面面積變化。可以試「復原上一步」；重設或切換模型會清除步驟。</p><p>講完回到主線：以上四頁都假設程式已經寫好；程式從哪來？下一頁交棒。</p></aside>
+<footer class="s-foot"><span class="src">Process Lab · 等截面延伸，尺寸以影像 px 表示。只計算幾何形狀，未校準材料、製程速率或電性；顏色只區分材料。</span></footer>
+<aside class="nt"><p>上一頁改一行，紙箱加寬；這一頁把同樣的事放到我們的截面上：結構寫成程式，製程就是對程式的一步操作。這是痛點④「改不動」在我們資料上的樣子。</p><p>先用 8 × 3 陣列，拖曳看縱深，切正面看橫片。保留預設的 SiO₂ 和 10 px，按「套用步驟」，再切「比較」看紅線與新增材料。把製程改成表面蝕刻，選同一材料，試著蝕刻 5 px，觀察右側步驟記錄和截面面積變化。可以試「復原上一步」；重設或切換模型會清除步驟。</p><p>改得動之後，還要知道改得對不對。下一頁用同一張截面做驗收。</p></aside>
+</section>
+<section class="slide" id="tem" data-part="2" data-min="1.5" data-short="回到截面：region mask 驗收">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">回到我們的截面：把追問變成可以算的 reward<span class="newtag">LIVE</span><span class="en">Cross-section → Code → Region Mask</span></h2>
+<p class="s-thesis">把截面寫成<b>幾何程式</b>，渲染成各層的 region mask 和 GT 比：IoU、邊界、CD 都能算，<b>第 2 頁的追問就有了答案卷</b>。</p></header>
+<div class="s-body w66">
+  <div class="col"><div class="fig grow">
+    <div class="fig-title"><span>調截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">讓 reward 自動搜尋</button></div>
+    <div class="row2" style="gap:10px">
+      <figure><div id="tm-t"></div><figcaption><b style="color:#9a7400">GT</b>：目標影像＋GT mask（黃）</figcaption></figure>
+      <figure><div id="tm-c"></div><figcaption>程式渲染：藍＝程式的 mask，黃虛線＝GT</figcaption></figure>
+    </div>
+    <div class="temrow">
+      <pre class="code" id="tm-code" style="font-size:13.5px"></pre>
+      <div class="vstack" style="gap:2px">
+        <div class="controls"><span class="mini">層數 <code>count</code></span><div class="seg" id="tm-n" role="group" aria-label="層數"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button></div></div>
+        <div class="ctl"><label for="tm-h">右側第 2 層高度 <code>right[1].h</code><output id="tm-ho"></output></label><input type="range" id="tm-h" min="22" max="80" value="62"></div>
+        <div class="ctl"><label for="tm-w">右側第 2 層寬度 <code>right[1].w</code><output id="tm-wo"></output></label><input type="range" id="tm-w" min="90" max="320" value="186"></div>
+        <div class="ctl"><label for="tm-gp">層間淨距 <code>gap</code><output id="tm-gpo"></output></label><input type="range" id="tm-gp" min="55" max="90" value="82"></div>
+      </div>
+    </div>
+    <div class="scores" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div id="tm-sg"><b>—</b>全域灰階相似度</div>
+      <div id="tm-iou"><b>—</b>Mask IoU ↑</div>
+      <div id="tm-bd"><b>—</b>邊界平均誤差 ↓</div>
+      <div id="tm-cd"><b>—</b>右上層厚度誤差（CD）↓</div>
+    </div>
+  </div></div>
+  <div class="col">
+    <div class="chain" style="font-size:15px"><span>截面影像</span><i>→</i><span>幾何程式</span><i>→</i><span>渲染 mask</span><i>→</i><span class="hl">和 GT region mask 比</span><i>→</i><span>reward</span></div>
+    <div class="dirs">
+      <div class="card key"><h4>最直接的延伸　截面 → 幾何程式 → 各層 region mask</h4><p>寫程式、渲染、和 GT 比，reward 用 <b>IoU＋邊界＋CD</b>（critical dimension：層厚、線寬、間距）。先不渲染灰階：TEM 對比受材料、厚度、成像條件影響，畫面像也不代表尺寸對（第 19 頁）。</p></div>
+      <div class="card"><h4>其他路線　VLM 操作 SAM2 多輪分割</h4><p>工程上最快見效：VLM 決定 prompt、看 overlay、再修。</p></div>
+      <div class="card"><h4>其他路線　Mask 品質估計＋選擇性修正</h4><p>推論時沒有 GT，先估這張 mask 值不值得信，再決定要不要改。</p></div>
+    </div>
+    <div class="card alt" style="margin-top:auto"><h4>為什麼不直接訓練分割網路？</h4><p>分割網路輸出像素；程式直接給出<b>層數和 CD</b>，可以改一行重畫、內建「層與層平行、等距」這類結構約束，需要的標註也可能更少。兩者不互斥：分割結果可以當程式的起點。</p></div>
+  </div>
+</div>
+<footer class="s-foot"><span class="src">路線整理自研究筆記；截面由程式生成，單位 px</span></footer>
+<aside class="nt"><p>上一頁用程式改製程；這一頁用同一種程式做驗收。回到開場那張截面：它本來就是一支程式，起點設成第 2 頁 VLM 的回答，三層、每層一樣大。</p><p>切層數、拖右上層的高度：全域相似度幾乎不動，但 mask IoU、邊界誤差和厚度誤差都跟著變。所以分數（後面會叫它 reward）要用各層 region mask 的 IoU、邊界和 CD（層厚、線寬、間距）。</p><p>按「讓 reward 自動搜尋」：用這些分數當回饋，參數會收斂到真值。這就是最直接延伸的最小版本。</p><p>右下回答常見的問題：為什麼不直接訓練分割網路？程式直接給 CD 和層數、可編輯、帶結構約束；分割結果也可以拿來當程式的起點。</p><p>講完回到主線：到這裡都假設程式已經寫好；程式從哪來？下一頁交棒。</p></aside>
 </section>

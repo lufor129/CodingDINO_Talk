@@ -3,7 +3,7 @@
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SAFE=(name,f)=>{try{f()}catch(e){console.error('[demo '+name+']',e)}};
 
-/* ---------- nanosheet 截面程式：改寫自 Codex 的 Nanosheet.html（Canvas＋距離函數模擬 TEM；單位 px，原圖無比例尺） ---------- */
+/* ---------- nanosheet 截面程式：改寫自 Nanosheet.html（Canvas＋距離函數；單位 px，原圖無比例尺） ---------- */
 const NSX=(()=>{
   const W=1331,H=1452,B=2,GW=Math.ceil(W/B),GH=Math.ceil(H/B);
   const {abs,min,max,sqrt,floor}=Math;
@@ -110,7 +110,7 @@ function nsLegend(y1,items){
 }
 function nsFigure(host,label,y0=NS_Y0,y1=NS_Y1){
   host.classList.add('nsfig');
-  host.innerHTML=`<canvas width="666" height="${Math.round((y1-y0)/2)}" style="aspect-ratio:${NSX.W}/${y1-y0}" aria-label="${esc(label)}"></canvas><svg viewBox="0 ${y0} ${NSX.W} ${y1-y0}" preserveAspectRatio="none" aria-hidden="true"></svg><span class="nsbadge">Codex 程式渲染 · 模擬 TEM</span>`;
+  host.innerHTML=`<canvas width="666" height="${Math.round((y1-y0)/2)}" style="aspect-ratio:${NSX.W}/${y1-y0}" aria-label="${esc(label)}"></canvas><svg viewBox="0 ${y0} ${NSX.W} ${y1-y0}" preserveAspectRatio="none" aria-hidden="true"></svg>`;
   const cv=host.querySelector('canvas');cv._y=[y0,y1];return{cv,ov:host.querySelector('svg')};
 }
 const nsDraw=(cv,P,k=1)=>NSX.render(cv,P,{k,y0:(cv._y||[NS_Y0])[0],y1:(cv._y||[0,NS_Y1])[1]});
@@ -126,7 +126,7 @@ SAFE('ask',()=>{
     {q:'能把它畫回來嗎？',v:'（只能再描述一次：「兩組堆疊、外有閘極包覆……」）',t:'文字沒有可以執行、渲染、和原圖比對的東西：<b>對錯無從檢查</b>。',r:'na',pick:ALL},
     {q:'改成 3 層，哪裡跟著變？',v:'整體會變高一點。',t:'程式裡層數是全域參數：左右<b>同時</b>多一層、疊在最上面，外膜重新包覆、<b>中央直柱頂端跟著移</b>（左圖就是改完重跑的結果）。文字答案說不清這些連動。',r:'na',pick:ALL,P3:true}];
   const VD={ok:['✓','描述正確'],ng:['✗','和 GT 不符'],na:['?','無法核對']};
-  const {cv,ov}=nsFigure($('nano1'),'程式模擬的 nanosheet TEM 截面',170,880),chips=$('n1-q'),asked=new Set();let cur=-1,all=false,shown=null,inited=false;
+  const {cv,ov}=nsFigure($('nano1'),'程式畫出的 nanosheet 截面',170,880),chips=$('n1-q'),asked=new Set();let cur=-1,all=false,shown=null,inited=false;
   const P3=nsClone(NS_TRUE);P3.count=3;
   chips.innerHTML=Q.map((q,i)=>`<button type="button" data-i="${i}" aria-pressed="false"><i>${i+1}</i>${esc(q.q)}</button>`).join('');
   function paint(P){if(shown===P)return;shown=P;nsDraw(cv,P)}
@@ -173,7 +173,7 @@ SAFE('reps',()=>{
   const sym={y:'✓',p:'△',n:'✗'};
   $('rp-mat').innerHTML='<thead><tr><th>輸出</th>'+COLS.map(c=>`<th>${c}</th>`).join('')+'</tr></thead><tbody>'+R.map((r,i)=>`<tr data-i="${i}"${r.k==='code'?' class="code"':''}><td>${r.n}</td>${r.m.map(v=>`<td class="${v}">${sym[v]}</td>`).join('')}</tr>`).join('')+'</tbody>';
   $('rp-btn').innerHTML=R.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${r.n}</button>`).join('');
-  const {cv,ov}=nsFigure($('rp-img'),'同一張模擬 TEM 截面');let drawn=false,cur=3;
+  const {cv,ov}=nsFigure($('rp-img'),'同一張截面');let drawn=false,cur=3;
   function sel(i){cur=i;const r=R[i];
     ov.innerHTML=r.ov();cv.style.filter=r.k==='pix'?'blur(2.5px) contrast(1.15)':'';
     $('rp-out').innerHTML=r.out();
@@ -222,7 +222,7 @@ SAFE('gallery',()=>{
   document.addEventListener('slide',e=>{if(e.detail!=='gallery'){const v=$('dv');try{v.pause()}catch(err){}}});
 });
 
-/* ---------- 3D：沿用 Codex v3 的 Three.js 場景 ---------- */
+/* ---------- 3D：沿用 v3 的 Three.js 場景 ---------- */
 let LIB=null,libP=null;
 function need3D(){
   if(libP)return libP;

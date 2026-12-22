@@ -1,12 +1,12 @@
 # Image as Executable Code · v6
 
-CodingDINO 論文導讀的互動式簡報（21 頁，固定 16:9 畫布）。
+CodingDINO 論文導讀的互動式簡報（22 頁，固定 16:9 畫布）。
 
 故事主線：
 - 從影像理解的四個痛點談起：驗不了、標不起、看不準、改不動。
 - 示範「把影像寫成可執行程式」的四種能力。
 - 介紹 CodingDINO 如何用 SFT 與 agentic RL（GRPO）訓練：reward 是凍結 DINO 算出的重建相似度。
-- 最後用一張奈米片元件截面，談 reward 的侷限與 region mask／CD 驗收。
+- 用一張奈米片元件截面示範製程模擬、region mask／CD 驗收，最後談 reward 的侷限。
 
 **線上觀看**：<https://lufor129.github.io/CodingDINO_Talk/>
 
@@ -46,6 +46,6 @@ cd TEM_Lab && npm install && ./pack.sh   # 產生 TEM_Lab.html
 ## 出處與授權
 
 - 論文：Yu et al., *Learning to Represent What We See as Code with Agentic Reinforcement Learning*（CodingDINO），[arXiv:2611.40817](https://arxiv.org/abs/2611.40817)。
-- 論文圖片採 CC BY 4.0，每頁頁尾都標了出處；第 12 頁的生成對比圖是從附錄 Fig. 6–8 逐格裁切。
+- 論文圖片採 CC BY 4.0，每頁頁尾都標了出處；第 13 頁的生成對比圖是從附錄 Fig. 6–8 逐格裁切。
 - benchmark 數字皆為原作者自報。
-- 標「教學模擬」與 LIVE 的 demo 都是自製示意：截面影像、分數與訓練過程都是在瀏覽器裡即時算出的教具，不是論文的實驗，也不是任何真實樣品。
+- 截面影像、互動 demo 的分數與訓練過程都在瀏覽器裡即時計算，不是論文的實驗結果。

@@ -24,27 +24,6 @@ function clickNodes(svg,f){
 const selNode=(svg,id)=>svg.querySelectorAll('[data-n]').forEach(g=>g.classList.toggle('sel',g.dataset.n===id));
 const pageNo=id=>S.findIndex(s=>s.id===id)+1;
 
-/* ---------- 3 交棒 ---------- */
-SAFE('handoff',()=>{
-  const svg=$('ho-svg'),P='ho';
-  const T={free:'經驗寫在<b>提示、工具與流程</b>裡：換一個前沿模型也能沿用，但模型本身沒有學到東西。',
-    train:'經驗寫回<b>權重</b>：要資料與算力，但模型真的變會；沒看過的影像也能用<b>影像本身</b>當回饋來學。'};
-  function draw(m){
-    const fr=m==='free';
-    let s=defs(P);
-    s+=fnode('',30,150,210,100,[[fr?'前沿模型':'可訓練的模型','t-b'],[fr?'權重凍結，不更新':'權重會被更新','t-s']],fr?'frozen':'train');
-    s+=fnode('',320,40,200,70,[['寫程式','t-b']])+fnode('',600,40,220,70,[['執行・渲染','t-b']])+fnode('',600,190,220,70,[['和原圖比','t-b']])+fnode('',320,190,200,70,[['依差異修改','t-b']]);
-    s+=fedge(P,'',`M240 175C280 150 280 90 318 80`)+fedge(P,'','M520 75H598')+fedge(P,'','M710 110V188')+fedge(P,'','M600 225H522')+fedge(P,'','M420 190V112');
-    if(fr){s+=fnode('',30,300,210,90,[['Anatomy skill','t-b'],['提示＋工具＋流程','t-s']],'data')+fedge(P,'','M135 300V252','warm');
-      s+=fnode('',540,310,300,84,[['經驗留在流程文件','t-b'],['換模型可沿用；權重沒變','t-s']],'data')+fedge(P,'','M710 260V308','dash');}
-    else{s+=fnode('',30,300,210,90,[['自家影像（TEM）','t-b'],['不需要逐張標註','t-s']],'data')+fedge(P,'','M240 345C300 345 300 150 318 100','');
-      s+=fnode('',540,310,300,84,[['分數 → reward','t-b'],['SFT＋RL 更新權重','t-s']],'train')+fedge(P,'','M710 260V308','warm')+fedge(P,'','M540 360C420 400 260 300 230 252','warm dash')+lab(395,398,'寫回權重','c');}
-    svg.innerHTML=s;$('ho-txt').innerHTML=T[m];
-    $('ho-btn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
-  }
-  $('ho-btn').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)draw(b.dataset.m)});draw('free');
-});
-
 /* ---------- 4-1 名字 ---------- */
 SAFE('name',()=>{
   const svg=$('nm-svg'),P='nm';
@@ -239,7 +218,7 @@ SAFE('harness',()=>{
   $('hn-edit').addEventListener('click',()=>setFree(!free));
   $('hn-run').addEventListener('click',()=>{const src=$('hn-ta').value,r=run(src);$('hn-err').hidden=true;
     if(r.err){showErr(r,src);$('hn-rt').textContent='自己跑：執行失敗';$('hn-log').innerHTML=`<span class="bad">${esc(r.err)}</span>（第 ${r.line} 行）`;return}
-    drawScene(RC,r.p);const S=sc(r.p);$('hn-rt').textContent=`自己跑的結果・S = ${S.toFixed(2)}`;$('hn-log').innerHTML=`執行成功，相似度 <b>S = ${S.toFixed(2)}</b>（示意）。`});
+    drawScene(RC,r.p);const S=sc(r.p);$('hn-rt').textContent=`自己跑的結果・S = ${S.toFixed(2)}`;$('hn-log').innerHTML=`執行成功，相似度 <b>S = ${S.toFixed(2)}</b>。`});
   function show(i){
     init();curI=i;const o=ST[i];
     if(free){free=false;$('hn-edit').setAttribute('aria-pressed','false');$('hn-edit').textContent='自己改改看';$('hn-code').hidden=false;$('hn-ta').hidden=true;$('hn-runrow').hidden=true}
@@ -283,19 +262,21 @@ function shiftedTo(cv,dx){const src=document.createElement('canvas');src.width=c
 SAFE('takeaway',()=>{
   const ic=[
     '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="6" y="30" width="86" height="70" rx="6" fill="#e8edf3"/><circle cx="34" cy="70" r="14" fill="#1f4fb5"/><rect x="52" y="54" width="28" height="32" fill="#b3541e"/><path d="M98 65h30" stroke="#1f4fb5" stroke-width="3"/><path d="M128 65l-9-6v12z" fill="#1f4fb5"/><rect x="134" y="22" width="92" height="86" rx="6" fill="#17202b"/><text x="140" y="46" font-size="11" fill="#ffd28a" font-family="monospace">circle(r=14)</text><text x="140" y="66" font-size="11" fill="#ffd28a" font-family="monospace">box(w=28)</text><text x="140" y="86" font-size="11" fill="#9fb5e3" font-family="monospace">render()</text>'+['執行','比對','編輯'].map((t,i)=>`<path d="M226 65L250 ${30+i*36}" stroke="#9aa8b8" stroke-width="2"/><rect x="252" y="${18+i*36}" width="62" height="26" rx="13" fill="#e3ebfa"/><text x="283" y="${36+i*36}" text-anchor="middle" font-size="14" fill="#1f4fb5" font-weight="700">${t}</text>`).join('')+'</svg>',
-    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="8" y="50" width="78" height="50" rx="6" fill="#f8e9df" stroke="#b3541e"/><text x="47" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="#b3541e">SFT</text><text x="47" y="118" text-anchor="middle" font-size="12" fill="#6a7888">學怎麼做</text><path d="M86 75h26" stroke="#9aa8b8" stroke-width="2.5"/><circle cx="196" cy="75" r="52" fill="none" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="10 6"/><text x="196" y="70" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4fb5">RL</text><text x="196" y="90" text-anchor="middle" font-size="12" fill="#3e4b5b">渲染 ↔ 原圖</text><rect x="262" y="52" width="52" height="46" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="288" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#1f7a4d">0 標註</text></svg>',
-    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="5" y="5" width="310" height="102" rx="6" fill="#17202b"/><rect x="85" y="33" width="150" height="57" rx="19" fill="#5b8cff55" stroke="#5b8cff" stroke-width="3"/><rect x="92" y="22" width="136" height="68" rx="21" fill="none" stroke="#ffd84d" stroke-width="3" stroke-dasharray="7 4"/><text x="160" y="134" text-anchor="middle" font-size="16" fill="#b3261e" font-weight="700">全圖相似，厚度仍差 12 px</text></svg>'];
+    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="6" y="8" width="92" height="54" rx="6" fill="#fff3c4" stroke="#c99700"/><text x="52" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">原圖</text><text x="52" y="51" text-anchor="middle" font-size="13" fill="#17202b">＝答案卷</text><path d="M98 35h24" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M130 35l-10-6v12z" fill="#1f4fb5"/><rect x="131" y="8" width="84" height="54" rx="6" fill="#e3ebfa" stroke="#1f4fb5"/><text x="173" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#1f4fb5">小模型</text><text x="173" y="51" text-anchor="middle" font-size="13" fill="#1f4fb5">27B</text><path d="M215 35h16" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M239 35l-10-6v12z" fill="#1f4fb5"/><rect x="240" y="8" width="74" height="54" rx="6" fill="#17202b" stroke="#17202b"/><text x="277" y="32" text-anchor="middle" font-size="16" font-weight="700" fill="#ffd28a">程式</text><text x="277" y="51" text-anchor="middle" font-size="13" fill="#ffd28a">渲染</text><rect x="92" y="98" width="136" height="42" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="160" y="125" text-anchor="middle" font-size="16" font-weight="700" fill="#1f7a4d">比對＝reward</text><path d="M52 62v57h30" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M91 119l-10-6v12z" fill="#1f4fb5"/><path d="M277 62v57h-39" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M229 119l10-6v12z" fill="#1f4fb5"/><path d="M173 98v-26" fill="none" stroke="#1f4fb5" stroke-width="3"/><path d="M173 63l-6 10h12z" fill="#1f4fb5"/></svg>',
+    '<svg viewBox="0 0 320 150" aria-hidden="true"><rect x="8" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="54" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">原圖</text><rect x="220" y="14" width="92" height="50" rx="6" fill="#e8edf3" stroke="#9aa8b8"/><text x="266" y="45" text-anchor="middle" font-size="16" font-weight="700" fill="#17202b">生成</text><path d="M104 39h112" stroke="#1f4fb5" stroke-width="3" stroke-dasharray="7 5"/><text x="160" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4fb5">怎麼比？</text><rect x="8" y="88" width="96" height="46" rx="6" fill="#e3f2ea" stroke="#1f7a4d"/><text x="56" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#1f7a4d">外觀</text><text x="56" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#1f7a4d">reward 有看</text><rect x="112" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="160" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">結構</text><text x="160" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒看</text><rect x="216" y="88" width="96" height="46" rx="6" fill="#fdecea" stroke="#b3261e"/><text x="264" y="108" text-anchor="middle" font-size="14" font-weight="700" fill="#b3261e">可編輯</text><text x="264" y="126" text-anchor="middle" font-size="12" font-weight="400" fill="#b3261e">reward 沒看</text></svg>',
+    '<div class="tk-slot"><b>Anatomy skill 例子</b><span>待補</span></div>'];
   const K=[
-    ['把影像寫成程式，「理解」就變成可以執行、比對、編輯的東西。','畫回去就能對答案、一份程式導出所有標註、改一行就換畫面。',['verify','labels','space','edit']],
-    ['影像本身就能當 reward：SFT 學怎麼做，RL 用重建相似度學做得更好。論文不需要逐張標註，但這把尺只看外觀。','VFIG 能成功渲染的比例：SFT 後 0.488 → RL 後 1.000；RL 驗證 reward 0.724 → 0.762。',['harness','sft','reward']],
-    ['Reward 只驗得到它看得到的：全圖相似度會漏掉層數和厚度，截面要用各層 region mask 和 CD 自己定驗收。','灰階分數讓三層的 #02 拿 0.98、被加強；改用 region mask 重算就轉為抑制。候選 A 整體 IoU 較高，右上層卻薄了 12 px。',['grpo','hack','tem']]];
-  $('tk').innerHTML=K.map(([t,ev,pg],i)=>`<div class="tkc" role="button" tabindex="0" aria-expanded="false" data-i="${i}"><span class="n">${'①②③'[i]}</span><h3>${t}</h3>${ic[i]}<div class="ev"><b>證據</b><span>${ev}</span><div class="pg">${pg.map(id=>`<span data-goid="${id}" role="link" tabindex="0">p.${pageNo(id)} ${esc(short(S[pageNo(id)-1]))}</span>`).join('')}</div></div></div>`).join('');
+    ['把影像寫成程式，「理解」就變成可以執行、比對、編輯的東西。這是現在大模型的趨勢。','畫回去就能對答案、一份程式導出所有標註、改一行就換畫面。論文 Tables 1–6 裡，GPT、Claude、Gemini、Kimi、Qwen 等前沿模型都有成績。',['verify','labels','space','edit']],
+    ['把影像本身當答案卷，小模型也能學會用程式準確描述圖片（CodingDINO）。','Reward 只拿渲染結果和原圖比，不需人工標註。SFT → SFT＋RL：VFIG-Bench 渲染成功率 0.488 → 1.000，3D 外觀 SigLIP2 0.449 → 0.887。27B 的 CodingDINO 在 12 項主指標中有 10 項第一。',['name','harness','reward','reward3d']],
+    ['生成圖片大家都會，重點會放在如何評估程式化生成的結果：Reward 怎麼設計。','RL 使 SSIM 由 0.860 升至 0.919，但 reward 未直接涵蓋的 TreeBLEU（0.370 → 0.353）、Clean（0.718 → 0.701）小幅下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
+    ['生成出來的東西，如何符合物理規則，值得研究。','',[]]];
+  $('tk').innerHTML=K.map(([t,ev,pg],i)=>`<div class="tkc" role="button" tabindex="0" aria-expanded="false" data-i="${i}"><span class="n">${'①②③④'[i]}</span><h3>${t}</h3>${ic[i]}${ev?`<div class="ev"><b>依據</b><span>${ev}</span><div class="pg">${pg.map(id=>`<span data-goid="${id}" role="link" tabindex="0" title="${esc(short(S[pageNo(id)-1]))}">第 ${pageNo(id)} 頁</span>`).join('')}</div></div>`:''}</div>`).join('');
   const tog=c=>{const o=!c.classList.contains('on');c.classList.toggle('on',o);c.setAttribute('aria-expanded',String(o))};
   $('tk').addEventListener('click',e=>{if(e.target.closest('[data-goid]'))return;const c=e.target.closest('.tkc');if(c)tog(c)});
   $('tk').addEventListener('keydown',e=>{const g=e.target.closest('[data-goid]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();goId(g.dataset.goid);return}const c=e.target.closest('.tkc');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();tog(c)}});
 });
 
-/* ---------- 6-1 回到截面：Codex 截面程式 → region mask → reward ---------- */
+/* ---------- 6-1 回到截面：截面程式 → region mask → reward ---------- */
 SAFE('tem',()=>{
   const GT=NS_TRUE,cur=nsClone(GT);
   cur.count=3;cur.gap=82;cur.stacks[1][1]={w:186,h:62};

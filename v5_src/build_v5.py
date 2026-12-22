@@ -15,10 +15,10 @@ assert v4[1465].startswith('/* ===== shared harbour'), v4[1465]
 assert v4[1530].startswith('/* ===== Demo A'), v4[1530]
 
 head = L(1, 10) + '\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f4fb5%22/%3E%3Cpath stroke=%22%23ffda55%22 stroke-width=%225%22 stroke-linecap=%22round%22 d=%22M8 10H24M8 22H24%22/%3E%3C/svg%3E">'
-meta_new = ('<meta name="claude:search" content="一份 21 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，'
+meta_new = ('<meta name="claude:search" content="一份 22 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，'
             '數字旁的小標號可點開出處。內容從影像理解的四個痛點（驗不了、標不起、看不準、改不動）談起，示範把影像寫成可執行程式的四種能力，'
-            '並用一張奈米片元件截面貫穿全場：交棒給同事介紹免訓練的做法，再用教學模擬說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，'
-            '最後談 reward 的侷限，回到截面的 region mask 與 CD 驗收。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，'
+            '並用一張奈米片元件截面貫穿全場：先示範製程模擬與 region mask、CD 驗收，再一句話帶過免訓練的做法，再說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，'
+            '最後談 reward 的侷限。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，'
             '也可稱為論文導讀投影片。">')
 head = re.sub(r'<meta name="claude:search" content="[^"]*">', meta_new, head)
 head = head.replace('<title>Image as Executable Code</title>', '<title>Image as Executable Code · v6</title>', 1)
@@ -29,9 +29,9 @@ css = L(11, 406) + '\n' + rd(SRC + '/new.css') + '\n' + rd(SRC + '/lab.css') + '
 body_open = L(408, 411)
 # v6 order: the process lab sits right after the edit demo, as the fourth pain point applied to our cross-section.
 slides = '\n'.join(rd(SRC + f) for f in ['/s1_cover_p1_p2.html', '/tem_lab_slide.html', '/s2_p3_p4_p5.html', '/s3_p6.html'])
-assert slides.count('<section class="slide') == 21
-chrome = L(1226, 1236).replace('<span id="h-num">1 / 22</span>', '<span id="h-num">1 / 21</span>')
-assert '1 / 21' in chrome
+assert slides.count('<section class="slide') == 22
+chrome = L(1226, 1236)
+assert '1 / 22' in chrome
 
 engine = L(1237, 1465)
 a = engine.index('const PARTS=')
@@ -43,7 +43,7 @@ def grab(key):
     assert m, key
     return m.group(1).rstrip(',')
 keep = {k: grab(k) for k in ['mazda', 'coco', 'city', 'nyu']}
-new_src = """const PARTS=['開場','第一部分 · 影像理解的痛點','第二部分 · Image as Code 的四種能力','第三部分 · 不訓練的做法','第四部分 · CodingDINO','第五部分 · Post-training 細節','第六部分 · 總結'];
+new_src = """const PARTS=['開場','第一部分 · 影像理解的痛點','第二部分 · Image as Code 的四種能力','第三部分 · Without training','第四部分 · CodingDINO','第五部分 · Post-training 細節','第六部分 · Takeaway ＆ Future','Backup · 備用頁'];
 const CH=[[1,'痛點'],[2,'四種能力'],[3,'免訓練'],[4,'CodingDINO'],[5,'Post-training'],[6,'總結']];
 const ax=id=>`<a href="https://arxiv.org/abs/${id}">arXiv:${id}</a>`;
 const CD='Yu et al. Learning to Represent What We See as Code with Agentic Reinforcement Learning（CodingDINO）. '+ax('2611.40817')+', 2026. ';
@@ -54,12 +54,16 @@ const SRC={
   cdf9:CD+'Fig. 9 與 §9：影片 → Three.js 後由作者手改一行程式（三個例子）。',
   cdm:CD+'§3 方法與附錄 B：harness 工具、terminal reward 定義、SFT 與 GRPO 設定（Tables 10–11）。',
   cdr:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=6">§3.3，頁 6</a> 提交有效性。<a href="https://arxiv.org/pdf/2611.40817v2#page=23">附錄 B.3，頁 23</a> 外觀、相對深度正規化與式 (3)。',
+  cda:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=18">附錄 A.1，頁 18–19</a>：六個 benchmark 的指標定義；Table 8：訓練各階段對照。',
   cdt:CD+'Tables 1–6：六個 benchmark 的完整結果；每個 benchmark 取一項外觀、一項結構或動態指標作主指標。只有 DeepSeek-V4.1-Flash、Qwen3.8-27B 與 CodingDINO 系列由作者自行評測，其餘數字引自各 benchmark 原文。',
   cd3:CD+'Table 3 與 §4.2：VFIG-Bench render 成功率 Qwen3.8-27B 0.650、CodingDINO-SFT 0.488、CodingDINO 1.000。',
-  cd7:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=13">Table 7</a> 與 §4.3：只換 reward 的 encoder，各自從同一個 SFT checkpoint 重訓 RL。Betti L1 mean：DINOv2 28.272、DINOv3 10.558、v2＋v3 12.930、＋深度 7.034；加深度後 CC-HARD TreeBLEU 0.433 → 0.354。',
+  cd7:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=13">Table 7</a> 與 §4.3：只換 reward 的 encoder，各自從同一個 SFT checkpoint 重訓 RL。Betti L1 mean：DINOv2 28.272、DINOv3 10.558、v2＋v3 12.930、＋深度 7.034。其餘「加深度」數字都是 v2＋v3 對 v2＋v3＋深度。',
 """ + ''.join(f"  {k}:{v},\n" for k, v in keep.items()) + "};\n"
 engine = engine[:a] + new_src + engine[b:]
 
+wm = ' · 標 LIVE 的 demo 為自製示意'
+assert engine.count(wm) == 1
+engine = engine.replace(wm, '')
 harbour = L(1466, 1530)
 
 lib = rd(SRC + '/v3_tail.js').split('\n')

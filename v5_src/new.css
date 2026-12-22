@@ -223,15 +223,15 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .formula-box{font:600 19px var(--font-mono);background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 12px;color:var(--ink)}
 
 /* takeaway */
-.tk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;flex:1;min-height:0}
+.tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;flex:1;min-height:0}
 .tkc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:10px;border:1.5px solid var(--line);border-radius:8px;padding:16px 18px;background:#fff;transition:border-color .2s,box-shadow .2s}
 .tkc:hover{border-color:var(--line-strong)}
 .tkc:focus-visible{outline:2px solid var(--accent)}
 .tkc.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-.tkc .n{font:700 46px/1 var(--font-mono);color:var(--accent-2)}
-.tkc h3{margin:0;font-size:25px;line-height:1.35;color:var(--ink)}
-.tkc svg{width:100%;height:200px;display:block}
-.tkc .ev{display:none;flex-direction:column;gap:8px;font-size:17.5px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:8px}
+.tkc .n{font:700 40px/1 var(--font-mono);color:var(--accent-2)}
+.tkc h3{margin:0;min-height:4.05em;font-size:22px;line-height:1.35;color:var(--ink)}
+.tkc svg{width:100%;height:165px;display:block}
+.tkc .ev{display:none;flex-direction:column;gap:8px;font-size:16px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:8px}
 .tkc.on .ev{display:flex}
 .tkc .ev b{color:var(--ink)}
 .tkc .pg{display:flex;flex-wrap:wrap;gap:6px}
@@ -254,12 +254,10 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .sc-big .mbars{gap:8px}
 #sf-det p{font-size:18px}
 
-/* Codex nanosheet 截面 */
+/* nanosheet 截面 */
 .nsfig{position:relative;background:#101214;border-radius:3px;overflow:hidden;line-height:0}
 .nsfig canvas{display:block;width:100%;height:auto}
 .nsfig svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.nsbadge{position:absolute;left:8px;top:8px;font:600 12px/1.4 var(--font-mono);background:rgba(16,18,20,.75);color:#98e5d4;padding:2px 8px;border-radius:2px;pointer-events:none}
-#tm-t .nsbadge,#tm-c .nsbadge{display:none}
 #tem figure{margin:0}#tem figcaption{font-size:13.5px;margin-top:3px}
 #nano1{flex:0 0 auto}
 
@@ -381,3 +379,13 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .nmm-h .btn{white-space:nowrap;font-size:13.5px}
 .nmm-row figure div{position:relative}
 .nmm-row img{position:absolute;inset:0}
+
+/* 免訓練：只留一句話 */
+.one-line{place-items:center;text-align:center}
+.one-line p{margin:0 0 40px;font-size:50px;line-height:1.6;font-weight:600}
+.one-line p b{color:var(--accent-2)}
+.one-line p strong{color:var(--accent);font-size:62px}
+.tk-slot{height:165px;border:2px dashed var(--line-strong);border-radius:8px;display:grid;place-content:center;gap:6px;text-align:center;color:var(--ink-3);font-size:18px}
+.tk-slot b{color:var(--ink-2);font-size:22px}
+
+#takeaway .s-body{grid-template-rows:minmax(0,1fr) auto}
