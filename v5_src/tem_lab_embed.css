@@ -1,0 +1,32 @@
+/* The frame has the deck's fixed stage dimensions. Keep every control on screen. */
+body{--t:#1f4fb5;--line:#d3dbe4;color:#17202b;font:17px "PingFang TC","Noto Sans TC",sans-serif;overflow:hidden}
+header{height:56px;padding:0 14px;background:#f2f5f8;gap:10px}
+header strong,header h1,aside h2{display:none}
+header:before{content:'結構模型';font-weight:600}
+header select,header button{font-size:16px;padding:6px 15px;border-radius:5px}
+main{grid-template-columns:minmax(0,1fr) 500px}
+aside{height:calc(100dvh - 56px);padding:10px 16px}
+aside p,aside>small:last-child{display:none}
+aside:after{content:'滑桿會調整初始結構，並依序重算各步驟。切換模型或重設會清除製程紀錄。';display:block;color:#526071;font-size:14px;line-height:1.5;margin-top:7px}
+h3{margin:0 0 8px;padding:6px 10px;font-size:17px;color:#1d448d;background:#e7eefb;border-radius:4px}
+#ops select,#dose,#apply,#undo,#fields label,#fields output,#dose input{font-size:16px}
+#ops select{padding:6px 10px}
+#explain{font-size:15px;margin:5px 0}
+#dose{margin:5px 0}
+#history{max-height:74px;font-size:15px;margin:4px 0 0}
+#history div{padding:4px}
+#history small{font-size:14px}
+#fields{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,auto auto);grid-auto-flow:column;column-gap:16px;margin-top:11px;border-top:1px solid var(--line);padding-top:10px}
+#fields label{font-size:15px;gap:1px}
+#fields input{margin:6px 0 12px}
+#fields h3{font-size:16px}
+#hint{font-size:16px;top:26px}
+#view{inset:60px 0 85px}
+nav,button,footer,article{border-radius:5px}
+section{bottom:12px;left:10px;right:10px}
+footer,article{font-size:15px}
+footer{gap:10px}
+article b{font-size:18px}
+
+/* The artifact viewer blocks downloads, so the GLB export would do nothing. */
+#save{display:none}

@@ -1,0 +1,92 @@
+import os
+import re, sys, json, base64
+# Project root = the folder above v5_src, so the build works from any checkout.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = ROOT + '/v5_src'
+v4 = open(ROOT + '/site_v4/index.html', encoding='utf-8').read().split('\n')
+L = lambda a, b: '\n'.join(v4[a-1:b])  # 1-based inclusive
+rd = lambda p: open(p, encoding='utf-8').read()
+
+# sanity anchors in v4
+assert v4[10].strip() == '<style>', v4[10]
+assert v4[406].strip() == '</style>', v4[406]
+assert v4[1235].strip() == '<script>', v4[1235]
+assert v4[1465].startswith('/* ===== shared harbour'), v4[1465]
+assert v4[1530].startswith('/* ===== Demo A'), v4[1530]
+
+head = L(1, 10) + '\n<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231f4fb5%22/%3E%3Cpath stroke=%22%23ffda55%22 stroke-width=%225%22 stroke-linecap=%22round%22 d=%22M8 10H24M8 22H24%22/%3E%3C/svg%3E">'
+meta_new = ('<meta name="claude:search" content="一份 21 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，'
+            '數字旁的小標號可點開出處。內容從影像理解的四個痛點（驗不了、標不起、看不準、改不動）談起，示範把影像寫成可執行程式的四種能力，'
+            '並用一張奈米片元件截面貫穿全場：交棒給同事介紹免訓練的做法，再用教學模擬說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，'
+            '最後談 reward 的侷限，回到截面的 region mask 與 CD 驗收。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，'
+            '也可稱為論文導讀投影片。">')
+head = re.sub(r'<meta name="claude:search" content="[^"]*">', meta_new, head)
+head = head.replace('<title>Image as Executable Code</title>', '<title>Image as Executable Code · v6</title>', 1)
+assert '· v6</title>' in head
+assert meta_new in head
+
+css = L(11, 406) + '\n' + rd(SRC + '/new.css') + '\n' + rd(SRC + '/lab.css') + '\n</style>'
+body_open = L(408, 411)
+# v6 order: the process lab sits right after the edit demo, as the fourth pain point applied to our cross-section.
+slides = '\n'.join(rd(SRC + f) for f in ['/s1_cover_p1_p2.html', '/tem_lab_slide.html', '/s2_p3_p4_p5.html', '/s3_p6.html'])
+assert slides.count('<section class="slide') == 21
+chrome = L(1226, 1236).replace('<span id="h-num">1 / 22</span>', '<span id="h-num">1 / 21</span>')
+assert '1 / 21' in chrome
+
+engine = L(1237, 1465)
+a = engine.index('const PARTS=')
+b = engine.index('const stage=$(\'stage\')')
+old_src = engine[a:b]
+# keep reusable SRC entries from v4
+def grab(key):
+    m = re.search(r"\n  " + re.escape(key) + r":(.*?),?\n(?=  [\w'\"]+:|\};)", old_src, re.S)
+    assert m, key
+    return m.group(1).rstrip(',')
+keep = {k: grab(k) for k in ['mazda', 'coco', 'city', 'nyu']}
+new_src = """const PARTS=['開場','第一部分 · 影像理解的痛點','第二部分 · Image as Code 的四種能力','第三部分 · 不訓練的做法','第四部分 · CodingDINO','第五部分 · Post-training 細節','第六部分 · 總結'];
+const CH=[[1,'痛點'],[2,'四種能力'],[3,'免訓練'],[4,'CodingDINO'],[5,'Post-training'],[6,'總結']];
+const ax=id=>`<a href="https://arxiv.org/abs/${id}">arXiv:${id}</a>`;
+const CD='Yu et al. Learning to Represent What We See as Code with Agentic Reinforcement Learning（CodingDINO）. '+ax('2611.40817')+', 2026. ';
+const SRC={
+  cdf1:CD+'Fig. 1：玫瑰照片 → Blender 程式（N = 26 片花瓣）；棒球照片 → 207 行 SVG。圖片 CC BY 4.0。',
+  cdf6:CD+'Fig. 6：同一張划船照片，CodingDINO、DeepSeek-V4.1-Flash、Qwen3.8-27B 寫出的 Three.js 重建。',
+  cdq:CD+'附錄 Fig. 6–8（qual-threejs、qual-blender、qual-html-svg）：同一張輸入，CodingDINO、DeepSeek-V4.1-Flash、Qwen3.8-27B 分別寫出的 Three.js、Blender、HTML／SVG 重建。圖片 CC BY 4.0，本頁逐格裁切。',
+  cdf9:CD+'Fig. 9 與 §9：影片 → Three.js 後由作者手改一行程式（三個例子）。',
+  cdm:CD+'§3 方法與附錄 B：harness 工具、terminal reward 定義、SFT 與 GRPO 設定（Tables 10–11）。',
+  cdr:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=6">§3.3，頁 6</a> 提交有效性。<a href="https://arxiv.org/pdf/2611.40817v2#page=23">附錄 B.3，頁 23</a> 外觀、相對深度正規化與式 (3)。',
+  cdt:CD+'Tables 1–6：六個 benchmark 的完整結果；每個 benchmark 取一項外觀、一項結構或動態指標作主指標。只有 DeepSeek-V4.1-Flash、Qwen3.8-27B 與 CodingDINO 系列由作者自行評測，其餘數字引自各 benchmark 原文。',
+  cd3:CD+'Table 3 與 §4.2：VFIG-Bench render 成功率 Qwen3.8-27B 0.650、CodingDINO-SFT 0.488、CodingDINO 1.000。',
+  cd7:CD+'<a href="https://arxiv.org/pdf/2611.40817v2#page=13">Table 7</a> 與 §4.3：只換 reward 的 encoder，各自從同一個 SFT checkpoint 重訓 RL。Betti L1 mean：DINOv2 28.272、DINOv3 10.558、v2＋v3 12.930、＋深度 7.034；加深度後 CC-HARD TreeBLEU 0.433 → 0.354。',
+""" + ''.join(f"  {k}:{v},\n" for k, v in keep.items()) + "};\n"
+engine = engine[:a] + new_src + engine[b:]
+
+harbour = L(1466, 1530)
+
+lib = rd(SRC + '/v3_tail.js').split('\n')
+end = next(i for i, l in enumerate(lib) if l.strip() == 'return {render}')
+assert lib[end+1].strip() == '}', lib[end+1]
+studio = '\n'.join(lib[:end+2])
+studio = studio.replace(' function render(type,w,h,opts={}){', ' let lastCam=null\n function render(type,w,h,opts={}){', 1)
+studio = studio.replace(' cam.lookAt(target);renderer.render(auto?road:desk,cam)', ' cam.lookAt(target);lastCam=cam;renderer.render(auto?road:desk,cam)', 1)
+studio = studio.replace(' return {render}', ' return {render,renderer,desk,objs:{camera:camBody,mug,cap,book,pen},cam:()=>lastCam}', 1)
+assert 'lastCam=cam' in studio and 'objs:{camera' in studio and 'let lastCam=null' in studio
+
+app = rd(SRC + '/app1.js') + '\n' + rd(SRC + '/app2.js') + '\n' + rd(SRC + '/lab.js')
+
+# Embed the latest packaged tool, including its own Three.js and mesh exporter.
+lab_root = ROOT + '/TEM_Lab/'
+lab = rd(lab_root + 'TEM_Lab.html')
+assert 'id=apply' in lab and 'TEMLab' in lab
+lab = lab.replace('</style>', rd(SRC + '/tem_lab_embed.css') + '</style>', 1)
+with open(lab_root + 'Preview.png', 'rb') as preview:
+    png = 'data:image/png;base64,' + base64.b64encode(preview.read()).decode('ascii')
+embed = rd(SRC + '/tem_lab_embed.js').replace('/*PREVIEW*/', json.dumps(png))
+app += '\n' + embed.replace('/*EMBED*/', json.dumps(lab, ensure_ascii=False).replace('<', r'\u003c'))
+
+tail_start = next(i for i, l in enumerate(v4) if l.startswith('/* ===== 開始 ===== */'))
+tail = '\n'.join(v4[tail_start:])
+assert tail.rstrip().endswith('</html>')
+
+out = '\n'.join([head, css, body_open, slides, chrome, engine, harbour, studio, app, tail])
+open(ROOT + '/site/index.html', 'w', encoding='utf-8').write(out)
+print('written', len(out.encode('utf-8')), 'bytes,', out.count('<section class="slide'), 'slides')

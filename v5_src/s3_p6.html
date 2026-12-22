@@ -1,0 +1,63 @@
+<!-- ===== 6-1 回到截面 ===== -->
+<section class="slide" id="tem" data-part="6" data-min="1.5" data-short="回到截面：region mask 驗收">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">回到我們的截面：把追問變成可以算的 reward<span class="newtag">LIVE</span><span class="simtag">教學模擬</span><span class="en">Cross-section → Code → Region Mask</span></h2>
+<p class="s-thesis">把截面寫成<b>幾何程式</b>，渲染成各層的 region mask 和 GT 比：IoU、邊界、CD 都能算，<b>第 2 頁的追問就有了答案卷</b>。</p></header>
+<div class="s-body w66">
+  <div class="col"><div class="fig grow">
+    <div class="fig-title"><span>調 Codex 截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">讓 reward 自動搜尋</button></div>
+    <div class="row2" style="gap:10px">
+      <figure><div id="tm-t"></div><figcaption><b style="color:#9a7400">GT</b>：目標影像＋GT mask（黃）</figcaption></figure>
+      <figure><div id="tm-c"></div><figcaption>程式渲染：藍＝程式的 mask，黃虛線＝GT</figcaption></figure>
+    </div>
+    <div class="temrow">
+      <pre class="code" id="tm-code" style="font-size:13.5px"></pre>
+      <div class="vstack" style="gap:2px">
+        <div class="controls"><span class="mini">層數 <code>count</code></span><div class="seg" id="tm-n" role="group" aria-label="層數"><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="true">3</button></div></div>
+        <div class="ctl"><label for="tm-h">右側第 2 層高度 <code>right[1].h</code><output id="tm-ho"></output></label><input type="range" id="tm-h" min="22" max="80" value="62"></div>
+        <div class="ctl"><label for="tm-w">右側第 2 層寬度 <code>right[1].w</code><output id="tm-wo"></output></label><input type="range" id="tm-w" min="90" max="320" value="186"></div>
+        <div class="ctl"><label for="tm-gp">層間淨距 <code>gap</code><output id="tm-gpo"></output></label><input type="range" id="tm-gp" min="55" max="90" value="82"></div>
+      </div>
+    </div>
+    <div class="scores" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+      <div id="tm-sg"><b>—</b>全域相似度（示意）</div>
+      <div id="tm-iou"><b>—</b>Mask IoU ↑</div>
+      <div id="tm-bd"><b>—</b>邊界平均誤差 ↓</div>
+      <div id="tm-cd"><b>—</b>右上層厚度誤差（CD）↓</div>
+    </div>
+  </div></div>
+  <div class="col">
+    <div class="chain" style="font-size:15px"><span>截面影像</span><i>→</i><span>幾何程式</span><i>→</i><span>渲染 mask</span><i>→</i><span class="hl">和 GT region mask 比</span><i>→</i><span>reward</span></div>
+    <div class="dirs">
+      <div class="card key"><h4>最直接的延伸　截面 → 幾何程式 → 各層 region mask</h4><p>沿用 CodingDINO 的「寫、跑、比」，reward 換成 <b>IoU＋邊界＋CD</b>（critical dimension：層厚、線寬、間距）。先不渲染灰階：TEM 對比受材料、厚度、成像條件影響，第 17 頁的 #02 就是例子。</p></div>
+      <div class="card"><h4>其他路線　VLM 操作 SAM2 多輪分割</h4><p>工程上最快見效：VLM 決定 prompt、看 overlay、再修。</p></div>
+      <div class="card"><h4>其他路線　Mask 品質估計＋選擇性修正</h4><p>推論時沒有 GT，先估這張 mask 值不值得信，再決定要不要改。</p></div>
+    </div>
+    <div class="card alt" style="margin-top:auto"><h4>為什麼不直接訓練分割網路？</h4><p>分割網路輸出像素；程式直接給出<b>層數和 CD</b>，可以改一行重畫、內建「層與層平行、等距」這類結構約束，需要的標註也可能更少。兩者不互斥：分割結果可以當程式的起點。</p></div>
+  </div>
+</div>
+<footer class="s-foot"><span class="src">路線整理自研究筆記；左側截面程式改寫自 Codex 的 Nanosheet 編輯器（教學模擬，單位 px），非公司樣品</span></footer>
+<aside class="nt"><p>上一頁看到：只看畫面挑不出厚度最準的那張，局部和全局還會選出不同的贏家。回到開場那張截面：它本來就是一支程式，起點設成第 2 頁 VLM 的回答，三層、每層一樣大。</p><p>切層數、拖右上層的高度：全域相似度幾乎不動，但 mask IoU、邊界誤差和厚度誤差都跟著變。所以我們的 reward 要用各層 region mask 的 IoU、邊界和 CD（層厚、線寬、間距）。</p><p>按「讓 reward 自動搜尋」：用這些分數當回饋，參數會收斂到真值。這就是最直接延伸的最小版本。</p><p>右下回答常見的問題：為什麼不直接訓練分割網路？程式直接給 CD 和層數、可編輯、帶結構約束；分割結果也可以拿來當程式的起點。下一頁收斂成三點。</p></aside>
+</section>
+
+<!-- ===== 6-2 Takeaway ===== -->
+<section class="slide" id="takeaway" data-part="6" data-min="1.5" data-short="三個 Takeaway">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">三個 Takeaway<span class="en">Summary</span></h2>
+<p class="s-thesis">影像寫成程式就<b>能執行、能比對、能編輯</b>；影像本身就是回饋；但回饋<b>只驗得到它看得到的</b>。點卡片看證據。</p></header>
+<div class="s-body full">
+  <div class="tk" id="tk"></div>
+  <div class="tk-q"><b>開放討論</b>哪一個界面、哪一個 CD，最適合先做成第一個 reward？</div>
+</div>
+<footer class="s-foot"><span class="src">數字出處見各頁</span></footer>
+<aside class="nt"><p>三張卡依序點開，每張底下列出今天哪幾頁是證據，可以直接跳回去。</p><p>第二點要講清楚：論文的 reward 不需要逐張標註，但它只看外觀。第三點就是上一頁：全圖相似度會漏掉層數和厚度，所以截面要用 region mask 和 CD 驗收。</p><p>最後停在下方的問題上討論：先做哪個界面、哪個 CD。</p></aside>
+</section>
+
+<!-- ===== 出處 ===== -->
+<section class="slide" id="refs" data-part="6" data-min="0" data-short="出處">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">出處<span class="en">References</span></h2>
+<p class="s-thesis">每個數字後面的小標號都能點開；這裡照頁整理。論文圖片為 CC BY 4.0；標 LIVE 的 demo 與 3D 場景為本報告自製示意（3D 場景改寫自 Codex 製作的素材）。</p></header>
+<div class="s-body full"><div class="refs" id="refs-list"></div></div>
+<aside class="nt"><p>備查用。</p></aside>
+</section>

@@ -1,0 +1,24 @@
+# Whitelist: only the built deck and what is needed to rebuild it.
+/*
+!/.gitignore
+!/.nojekyll
+!/README.md
+!/index.html
+!/site/
+!/v5_src/
+!/site_v4/
+!/TEM_Lab/
+
+# site_v4: the build reads only its index.html (CSS and slide engine).
+/site_v4/*
+!/site_v4/index.html
+
+# TEM_Lab: sources only, no dependencies, build outputs, or old versions.
+/TEM_Lab/node_modules/
+/TEM_Lab/bundle.js
+/TEM_Lab/TEM_Lab_v1.html
+/TEM_Lab/Comparison.png
+/TEM_Lab/Films*.png
+
+.DS_Store
+__pycache__/
