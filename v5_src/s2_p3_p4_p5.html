@@ -112,11 +112,11 @@
 <aside class="nt"><p>同樣兩個量，換成 Three.js 與 Blender。前兩步是 training reward，後兩步是 benchmark evaluation。</p><p>第 1 步：兩張圖各自以 Depth Anything V2 Small 估計相對深度，減去中位數，除以對中位數的平均絕對偏差加 10⁻⁶，再計算 d = clip(1 − 平均絕對差 / 2, 0, 1)。拖動縮放與平移，d 維持 1；移動後方方塊，d 才下降。</p><p>第 2 步：三項等權平均。外觀同為 0.92 與 0.82，加入 d = 0.52 後，R 由 0.870 變為 0.753。影片在對齊的時間點逐幀計算後取平均。</p><p>第 3 步：3DHarnessBench 直接評估 3D 輸出。馬克杯的例子以實心體計算 Betti 數：手把未連接時外觀差異很小，誤差卻是 1.0。</p><p>第 4 步：加入深度後，Betti 平均誤差降低 45.6%，影片的 velocity 與 AF 上升，Chamfer 大致不變。右圖 SFT → SFT＋RL：外觀與 Chamfer 大幅改善，Betti 官方中位數只從 1.000 降至 0.971。左圖是平均值，右圖是中位數，不可直接比較。</p><p>小結：reward 涵蓋哪些性質，決定 RL 能穩定改善什麼。下一頁看只比外觀的 reward 會漏掉什麼。GRPO 的更新細節在最後的備用頁。</p></aside>
 </section>
 
-<section class="slide" id="hack" data-part="4" data-min="2" data-short="③ 公司內可能的 Challenges" data-steps="4">
+<section class="slide" id="hack" data-part="4" data-min="2" data-short="③ 公司內可能的 Challenges" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">用在公司內，可能會遇到的 Challenges<span class="en">③ Challenges in Practice</span></h2>
-<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有談到的細節，用在我們的截面影像時，可能會變成問題。</p></header>
-<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">論文沒談</b>局部尺寸準不準、真實 TEM 影像，還有公司內的資料限制</span></p>
+<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有討論局部尺寸的誤差，用在公司的截面影像時，可能會變成問題。</p></header>
+<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">我們的 Challenge</b>看起來像，尺寸卻是錯的：CD 差幾 px，外觀分數可能看不出來</span></p>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">表中數字由截面參數即時算出，不是論文的實驗結果</span></footer>
 <aside class="nt"><p>這一頁用同一張表，每一步多量一件事，看三個候選誰比較好。</p><p>第 1 步，看外觀：三個候選的全域灰階相似度四捨五入都是 1.00。可以先問大家：哪一個的右上層厚度是對的？</p><p>第 2 步，量厚度：CD 是 critical dimension，這裡指右上層厚度，GT 是 74 px。B 是 74，完全正確；A 是 62，少 12；C 是 54，少 20。</p><p>第 3 步，量整體結構：算全部片層的 mask IoU，最佳的換成 A。B 厚度雖然對，但層間距從 76 縮成 55 px，上面那層整個往下移。</p><p>小結：沒有一個候選兩項都最好，只看一項就會選錯。第 11 頁的 region mask 驗收就是這樣做：把 IoU、邊界和 CD 一起算進 reward。下一頁收斂成四點。</p><p>（備查）這裡的外觀分數是 4×4 灰階 cosine，不是論文的 DINO 分數。單一視角另有深度歧義：正面相同，側面可能差異很大。</p></aside>

@@ -859,17 +859,6 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .lab5 .b-grid.one .b-row{grid-template-columns:220px 1fr 270px 100px;padding:6px 0}
 .lab5 .b-grid.one .b-bars{gap:3px}.lab5 .b-grid.one .b-bars i{height:12px}
 #bench2d .l-player,#bench3d .l-player{visibility:hidden}
-/* p18: challenges */
-.is-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-self:stretch;grid-column:1/-1;margin-top:10px}
-.is-card{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);padding:20px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;background:#fff}
-.is-card.hot{border-color:#eccab4;border-top-color:var(--accent-2);background:var(--accent-2-soft)}
-.is-n{font-size:34px;line-height:1;color:var(--accent)}.hot .is-n{color:var(--accent-2)}
-.is-card h3{margin:16px 0 10px!important;font-size:23px;line-height:1.35}
-.is-card h3+p{min-height:86px}
-.is-card p{margin:0;font-size:19px;line-height:1.5;color:var(--ink-2)}
-.is-card .is-do{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-strong)}
-.is-do b{display:block;font-size:16px;color:var(--accent)}
-.is-card em{margin-top:auto;font-style:normal;font-weight:700;color:var(--accent-2);font-size:17px}
 
 /* Post-training lab, on the deck's 1600 × 900 stage */
 .lab5{flex:1;display:grid;grid-template-rows:1fr 122px;gap:14px;min-height:0;--violet:#6340ae}
@@ -1619,14 +1608,14 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>換成 3D。前兩步看 reward，最後一步看結果。</p><p>【第 1 步】3D 多了一項深度。從一張圖估出來的深度只有相對遠近，所以兩張圖要先各自正規化，再相減。</p><p>【操作】拖動縮放和平移，再拖「後方方塊往前移」</p><p>整體縮放、平移，分數都不變；真的把後面的方塊往前移，分數才下降。</p><p>【第 2 步】所以 3D 的 reward 是三項平均：DINOv2、DINOv3，再加深度。像這裡 0.92、0.82、0.80，平均是 0.847。要注意，三項都還是從 2D 的渲染圖算出來的，沒有直接比 3D 模型。</p><p>【第 3 步】一樣看三條。3D 只做 SFT 幾乎沒有進步：SigLIP2 從 0.436 到 0.449，表面距離 Chamfer 甚至變差。加上 RL 才拉起來，SigLIP2 到 0.887，Chamfer 降到 0.021。但是量拓樸的 Betti，RL 後是 0.971，還不如沒訓練的 0.869。</p><p>所以 reward 沒直接量的東西，可能會跟著變好，也可能不會，沒有保證。</p><p>【過場】論文講到這裡。那如果用在我們公司內，可能會遇到什麼問題？</p><p>【備查】未 SFT 是原始的 Qwen3.8-27B，沒有用 harness。Chamfer 用官方算法，沒有產出模型的會被罰分。各指標的定義在第 25 頁。</p><p>【備查】深度用 Depth Anything V2 Small；減中位數，除以對中位數的平均絕對偏差加 10⁻⁶，d = clip(1 − 平均絕對差 / 2, 0, 1)。影片在對齊的時間點逐幀計算再平均。</p><p>【備查】加入深度的消融（Table 7，平均值）：Betti 12.93 → 7.03，降低 45.6%；Chamfer 0.021 → 0.023；Velocity 0.232 → 0.260；AF 0.759 → 0.803。這裡是平均值，主圖的 Betti 是中位數，不能直接比較。</p></aside>
 </section>
 
-<section class="slide" id="hack" data-part="4" data-min="2.5" data-short="③ 公司內可能的 Challenges" data-steps="4">
+<section class="slide" id="hack" data-part="4" data-min="2" data-short="③ 公司內可能的 Challenges" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">用在公司內，可能會遇到的 Challenges<span class="en">③ Challenges in Practice</span></h2>
-<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有談到的細節，用在我們的截面影像時，可能會變成問題。</p></header>
-<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">論文沒談</b>局部尺寸準不準、真實 TEM 影像，還有公司內的資料限制</span></p>
+<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有討論局部尺寸的誤差，用在公司的截面影像時，可能會變成問題。</p></header>
+<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">我們的 Challenge</b>看起來像，尺寸卻是錯的：CD 差幾 px，外觀分數可能看不出來</span></p>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">表中數字由截面參數即時算出，不是論文的實驗結果</span></footer>
-<aside class="nt"><p>先說明，這一頁是我們自己的思考，不是論文的結論。如果要用在公司內，我們覺得可能會遇到四個 challenges。</p><p>【第 1 步】第一，看起來像，尺寸卻是錯的。論文沒有談局部尺寸，但 CD 差幾個像素，對我們就是大問題。</p><p>第二，標準答案不好拿。真實影像沒有程式參數可以對，要靠人標或量測。</p><p>第三，真實的 TEM 影像更難，雜訊、對比、樣品厚度都會變。</p><p>第四，資料不能外傳。製程影像不能送到外部的 API，所以能在公司內部署的小模型才重要。</p><p>第一點可以直接示範。第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。這裡有三個候選：A、B、C。</p><p>【第 2 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 3 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 4 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>論文也發現只看外觀不夠，所以在 3D 的 reward 加了深度，但沒有談到精確尺寸。加上 CD 和 mask IoU 是我們的想法，還需要實驗驗證。</p><p>【過場】最後，用四點收尾。</p><p>【備查】四個 challenges 和可能的方向都是我們的推測，沒有實驗驗證；論文裡也沒有測過 TEM 影像。</p><p>【Q&amp;A】論文怎麼說尺寸的問題？　沒有直接討論尺寸精度，也沒有專門寫限制的段落。最接近的是 Finding 3：有效的 reward 需要一個夠強的外觀特徵，再加一個幾何線索。兩個 DINO 再加深度之後，3D 外觀 SigLIP2 幾乎沒變，0.879 到 0.882；拓撲錯誤 Betti 卻從 12.93 降到 7.03。</p><p>【Q&amp;A】那直接用論文的深度，能量 CD 嗎？　我們判斷不行，但沒有實測。它是相對深度，兩張圖各自正規化，不是實際尺寸；而且只用在 Three.js 和 Blender。</p><p>【備查】加深度也不是每項都變好：Chamfer 四種 reward 都在 0.021–0.024，HTML 的 TreeBLEU 從 0.433 降到 0.354。作者推測深度有用，是因為能分開全域 DINO 特徵混在一起的重疊圖層和移動物件。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
+<aside class="nt"><p>先說明，這一頁是我們自己的思考，不是論文的結論。如果要用在公司內，我們覺得最可能遇到的 challenge 是：看起來像，尺寸卻是錯的。</p><p>論文沒有談局部尺寸，但 CD 差幾個像素，對我們就是大問題。第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>論文也發現只看外觀不夠，所以在 3D 的 reward 加了深度，但沒有談到精確尺寸。加上 CD 和 mask IoU 是我們的想法，還需要實驗驗證。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】除了尺寸，還可能遇到什麼？　一、標準答案不好拿，真實影像要靠人標 mask 或量測。二、真實 TEM 影像更難，雜訊、對比、樣品厚度都會變。三、資料不能外傳，所以能在公司內部署的小模型才重要。</p><p>【備查】這些 challenges 都是我們的推測，沒有實驗驗證；論文裡也沒有測過 TEM 影像。</p><p>【Q&amp;A】論文怎麼說尺寸的問題？　沒有直接討論尺寸精度，也沒有專門寫限制的段落。最接近的是 Finding 3：有效的 reward 需要一個夠強的外觀特徵，再加一個幾何線索。兩個 DINO 再加深度之後，3D 外觀 SigLIP2 幾乎沒變，0.879 到 0.882；拓撲錯誤 Betti 卻從 12.93 降到 7.03。</p><p>【Q&amp;A】那直接用論文的深度，能量 CD 嗎？　我們判斷不行，但沒有實測。它是相對深度，兩張圖各自正規化，不是實際尺寸；而且只用在 Three.js 和 Blender。</p><p>【備查】加深度也不是每項都變好：Chamfer 四種 reward 都在 0.021–0.024，HTML 的 TreeBLEU 從 0.433 降到 0.354。作者推測深度有用，是因為能分開全域 DINO 特徵混在一起的重疊圖層和移動物件。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
 </section>
 
 <!-- ===== 6-1 回到截面 ===== -->
@@ -2905,7 +2894,7 @@ SAFE('TEM lab',()=>{
  ['初稿','渲染比對','修正結構','修正尺寸','篩選與 loss mask'],
  ['有效性檢查','Reward：外觀相似度','結果：RL 前後'],
  ['取樣 8 條 rollout','評分 R','Advantage 與更新方向','更換 reward'],
- ['Challenges 總覽','示範 ①：看外觀','示範 ①：量厚度','示範 ①：量整體結構'],
+ ['看外觀','量厚度','量整體結構'],
  ['Reward：深度一致性','Reward：三項平均','結果：RL 前後'],
  ['Benchmark：2D 指標'],
  ['Benchmark：3D 與動態']
@@ -3093,7 +3082,7 @@ SAFE('TEM lab',()=>{
        <div class="road-loop"><svg viewBox="0 0 900 45" aria-hidden="true"><path d="M795 0V25H191V4M182 14L191 4L200 14"/></svg><b>更新 πθ，重新取樣</b></div>
      </div>
      <div class="road-end">${arr}</div>
-     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','尺寸、標註、影像、保密',image(model(mid),false,true,1))}
+     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','看起來像，尺寸卻是錯的',image(model(mid),false,true,1))}
    </div>`, info[k]];
  }
  const modelOrNull=a=>a?model(a):null;
@@ -3382,17 +3371,7 @@ SAFE('TEM lab',()=>{
  }
  // One table for the whole page: every step adds one measurement of the same three candidates.
  const variants=[mid,[2,55,170,74],[2,64,144,54]];
- const challenges=[
-   ['看起來像，尺寸卻是錯的','外觀 reward 看整張圖，CD 差幾 px 可能看不出來','reward 加上 CD 和 mask IoU','下一步示範'],
-   ['標準答案不好拿','真實影像沒有程式參數可以當 GT，要靠人標 mask 或量測','先用程式生成的影像訓練，再用少量標註驗證',''],
-   ['真實 TEM 影像更難','雜訊、對比、樣品厚度都會變，不像論文評測用的圖','先比輪廓和尺寸，不直接比灰階',''],
-   ['資料不能外傳','製程影像不能送到外部模型的 API','在公司內部署 27B 等級的開源模型','']];
  function limitsView(){
-   if(k===0)return [`<div class="is-grid">${challenges.map(([t,p,d,go],i)=>`<${go?'button data-act="step1"':'div'} class="is-card${go?' hot':''}"><b class="is-n">${'①②③④'[i]}</b><h3>${t}</h3><p>${p}</p><p class="is-do"><b>可能的方向</b>${d}</p>${go?`<em>${go} →</em>`:''}</${go?'button':'div'}>`).join('')}</div>`,
-     '這四點是我們的推測，還沒有實驗驗證。第 ① 點可以直接示範：同樣三個候選，換一種量法，最佳答案就不同。'];
-   return limitsTable(k-1);
- }
- function limitsTable(k){
    const C=variants.map(model),all=[GT,...C],T=p=>p.stacks[1][1].h;
    const ruler=(p,gt)=>{
      const a=NSX.geometry(p)[1][1],x=a.x+a.w/2+22,y=a.y-a.h/2,c=gt?NS_GT:'#9cc0ff';

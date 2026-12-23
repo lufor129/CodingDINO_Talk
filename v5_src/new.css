@@ -452,14 +452,3 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .lab5 .b-grid.one .b-row{grid-template-columns:220px 1fr 270px 100px;padding:6px 0}
 .lab5 .b-grid.one .b-bars{gap:3px}.lab5 .b-grid.one .b-bars i{height:12px}
 #bench2d .l-player,#bench3d .l-player{visibility:hidden}
-/* p18: challenges */
-.is-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-self:stretch;grid-column:1/-1;margin-top:10px}
-.is-card{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);padding:20px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;background:#fff}
-.is-card.hot{border-color:#eccab4;border-top-color:var(--accent-2);background:var(--accent-2-soft)}
-.is-n{font-size:34px;line-height:1;color:var(--accent)}.hot .is-n{color:var(--accent-2)}
-.is-card h3{margin:16px 0 10px!important;font-size:23px;line-height:1.35}
-.is-card h3+p{min-height:86px}
-.is-card p{margin:0;font-size:19px;line-height:1.5;color:var(--ink-2)}
-.is-card .is-do{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-strong)}
-.is-do b{display:block;font-size:16px;color:var(--accent)}
-.is-card em{margin-top:auto;font-style:normal;font-weight:700;color:var(--accent-2);font-size:17px}

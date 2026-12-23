@@ -6,7 +6,7 @@ SAFE('TEM lab',()=>{
  ['初稿','渲染比對','修正結構','修正尺寸','篩選與 loss mask'],
  ['有效性檢查','Reward：外觀相似度','結果：RL 前後'],
  ['取樣 8 條 rollout','評分 R','Advantage 與更新方向','更換 reward'],
- ['Challenges 總覽','示範 ①：看外觀','示範 ①：量厚度','示範 ①：量整體結構'],
+ ['看外觀','量厚度','量整體結構'],
  ['Reward：深度一致性','Reward：三項平均','結果：RL 前後'],
  ['Benchmark：2D 指標'],
  ['Benchmark：3D 與動態']
@@ -194,7 +194,7 @@ SAFE('TEM lab',()=>{
        <div class="road-loop"><svg viewBox="0 0 900 45" aria-hidden="true"><path d="M795 0V25H191V4M182 14L191 4L200 14"/></svg><b>更新 πθ，重新取樣</b></div>
      </div>
      <div class="road-end">${arr}</div>
-     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','尺寸、標註、影像、保密',image(model(mid),false,true,1))}
+     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','看起來像，尺寸卻是錯的',image(model(mid),false,true,1))}
    </div>`, info[k]];
  }
  const modelOrNull=a=>a?model(a):null;
@@ -483,17 +483,7 @@ SAFE('TEM lab',()=>{
  }
  // One table for the whole page: every step adds one measurement of the same three candidates.
  const variants=[mid,[2,55,170,74],[2,64,144,54]];
- const challenges=[
-   ['看起來像，尺寸卻是錯的','外觀 reward 看整張圖，CD 差幾 px 可能看不出來','reward 加上 CD 和 mask IoU','下一步示範'],
-   ['標準答案不好拿','真實影像沒有程式參數可以當 GT，要靠人標 mask 或量測','先用程式生成的影像訓練，再用少量標註驗證',''],
-   ['真實 TEM 影像更難','雜訊、對比、樣品厚度都會變，不像論文評測用的圖','先比輪廓和尺寸，不直接比灰階',''],
-   ['資料不能外傳','製程影像不能送到外部模型的 API','在公司內部署 27B 等級的開源模型','']];
  function limitsView(){
-   if(k===0)return [`<div class="is-grid">${challenges.map(([t,p,d,go],i)=>`<${go?'button data-act="step1"':'div'} class="is-card${go?' hot':''}"><b class="is-n">${'①②③④'[i]}</b><h3>${t}</h3><p>${p}</p><p class="is-do"><b>可能的方向</b>${d}</p>${go?`<em>${go} →</em>`:''}</${go?'button':'div'}>`).join('')}</div>`,
-     '這四點是我們的推測，還沒有實驗驗證。第 ① 點可以直接示範：同樣三個候選，換一種量法，最佳答案就不同。'];
-   return limitsTable(k-1);
- }
- function limitsTable(k){
    const C=variants.map(model),all=[GT,...C],T=p=>p.stacks[1][1].h;
    const ruler=(p,gt)=>{
      const a=NSX.geometry(p)[1][1],x=a.x+a.w/2+22,y=a.y-a.h/2,c=gt?NS_GT:'#9cc0ff';
