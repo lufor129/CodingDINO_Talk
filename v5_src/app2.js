@@ -306,6 +306,8 @@ SAFE('tem',()=>{
     put('tm-iou',m.iou.toFixed(3),m.iou>.985,m.iou<.9);
     put('tm-bd',m.bd.toFixed(1)+' px',m.bd<1,m.bd>8);
     put('tm-cd',m.cd.toFixed(0)+' px',m.cd<1,m.cd>5);
+    const r=cur.stacks[1][1],g1=GT.stacks[1][1],sz=x=>`${x.w} × ${x.h}`;
+    $('tm-qa').innerHTML=[['有幾層？',n,GT.count],['右邊上層多大？',n>1?sz(r):'沒有這層',sz(g1)],['層與層隔多遠？',cur.gap,GT.gap]].map(([q,a,t])=>`<tr><td>${q}</td><td class="n">${a}</td><td class="n">${t}</td><td class="${a===t?'ok':'no'}">${a===t?'✓':'✗'}</td></tr>`).join('');
     C.ov.innerHTML=nsBoxes(cur,null,{color:NS_PROG,fill:NS_PROG+'99',sw:3,label:false})+gtOv(false)+nsLegend(Y1,[['prog','程式的 mask'],['gtdash','GT mask']]);
     return m;
   }
@@ -315,16 +317,16 @@ SAFE('tem',()=>{
   Object.values(sl).forEach(x=>x.addEventListener('input',()=>{stop();pull();update(true)}));
   $('tm-n').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;stop();cur.count=+b.dataset.n;update(false)});
   let timer=null;const btn=$('tm-go');
-  function stop(){clearInterval(timer);timer=null;btn.textContent='讓 reward 自動搜尋'}
+  function stop(){clearInterval(timer);timer=null;btn.textContent='照著誤差自動修正'}
   /* 搜尋只看 mask 的邊界誤差（相當於用 GT mask 當 reward），不看全域相似度 */
   const score=P=>-NSX.boundary(P,GT);
-  btn.addEventListener('click',()=>{if(timer){stop();return}btn.textContent='搜尋中…（再按停止）';
+  btn.addEventListener('click',()=>{if(timer){stop();return}btn.textContent='修正中…（再按停止）';
     timer=setInterval(()=>{const base=score(cur);let best=null,bs=base;
       for(const dn of [-1,0,1])for(const dh of [-1,0,1])for(const dw of [-2,0,2])for(const dg of [-1,0,1]){
         if(!dn&&!dh&&!dw&&!dg)continue;const P=nsClone(cur);P.count+=dn;if(P.count<1||P.count>3)continue;
         const r=P.stacks[1][1];r.h+=dh;r.w+=dw;P.gap+=dg;if(r.h<22||r.h>80||r.w<90||r.w>320||P.gap<55||P.gap>90)continue;
         const sc=score(P);if(sc>bs+1e-9){bs=sc;best=P}}
-      if(best){Object.assign(cur,best);push();update(true)}else{stop();btn.textContent='已收斂：再按一次重新開始';update(false)}},90)});
+      if(best){Object.assign(cur,best);push();update(true)}else{stop();btn.textContent='已對準答案';update(false)}},90)});
   document.addEventListener('slide',e=>{if(e.detail!=='tem'){stop();return}
     if(!shown){shown=true;setTimeout(()=>{nsDraw(T.cv,GT);T.ov.innerHTML=gtOv(true)+nsLegend(Y1,[['gtfill','GT mask']]);update(false)},30)}});
   push();readout();

@@ -420,3 +420,14 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .mtx td.up{background:#e3f2ea;font-weight:700}.mtx td.up i{color:var(--good)}
 .mtx td.dn i{color:var(--bad);font-weight:700}
 .mtx td.rl{color:var(--accent-2);font-weight:700}.mtx td.sf{color:var(--accent);font-weight:700}
+/* p11: check the cross-section against its answer */
+.tm-rw{margin:0;font-size:17px;color:var(--ink-2)}
+.tm-qa{width:100%;font-size:18px}
+.tm-qa td,.tm-qa th{padding:6px 8px;white-space:nowrap}
+.tm-qa td.ok{color:var(--good);font-weight:700}.tm-qa td.no{color:var(--bad);font-weight:700}
+.tm-four button{display:grid;grid-template-columns:128px 1fr;width:100%;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:17.5px;text-align:left;color:var(--ink-2);cursor:pointer}
+.tm-four button b{color:var(--accent)}
+.tm-four button:hover span{text-decoration:underline}
+#tem .card h4{font-family:var(--font-cjk);font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink)}
+/* The script button has to be easy to find */
+#hud #h-talk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:3px 12px}

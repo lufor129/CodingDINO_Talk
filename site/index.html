@@ -827,6 +827,17 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .mtx td.up{background:#e3f2ea;font-weight:700}.mtx td.up i{color:var(--good)}
 .mtx td.dn i{color:var(--bad);font-weight:700}
 .mtx td.rl{color:var(--accent-2);font-weight:700}.mtx td.sf{color:var(--accent);font-weight:700}
+/* p11: check the cross-section against its answer */
+.tm-rw{margin:0;font-size:17px;color:var(--ink-2)}
+.tm-qa{width:100%;font-size:18px}
+.tm-qa td,.tm-qa th{padding:6px 8px;white-space:nowrap}
+.tm-qa td.ok{color:var(--good);font-weight:700}.tm-qa td.no{color:var(--bad);font-weight:700}
+.tm-four button{display:grid;grid-template-columns:128px 1fr;width:100%;padding:7px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;font-size:17.5px;text-align:left;color:var(--ink-2);cursor:pointer}
+.tm-four button b{color:var(--accent)}
+.tm-four button:hover span{text-decoration:underline}
+#tem .card h4{font-family:var(--font-cjk);font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink)}
+/* The script button has to be easy to find */
+#hud #h-talk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:3px 12px}
 
 /* Post-training lab, on the deck's 1600 × 900 stage */
 .lab5{flex:1;display:grid;grid-template-rows:1fr 122px;gap:14px;min-height:0;--violet:#6340ae}
@@ -1414,13 +1425,13 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <footer class="s-foot"><span class="src">Process Lab · 等截面延伸，尺寸以影像 px 表示。只計算幾何形狀，未校準材料、製程速率或電性；顏色只區分材料。</span></footer>
 <aside class="nt"><p>這一頁把同樣的事放到我們的截面上：結構寫成程式之後，一道製程，就是對程式下一個指令。</p><p>【操作】拖曳 3D 圖看縱深，再切到正面</p><p>【操作】保留預設的 SiO₂、10 px，按「套用步驟」，再切「比較」</p><p>沉積 10 px 的二氧化矽，就是一行指令。紅線是原本的輪廓，外面多出來的就是新長的材料。</p><p>【操作】把製程改成表面蝕刻，選同一種材料、5 px，再套用一次</p><p>再蝕刻 5 px，右邊的步驟記錄和截面面積都會跟著更新。做錯了可以復原上一步。</p><p>要提醒的是，這裡只算幾何形狀，沒有校準材料和製程速率。幾何上改得動，不代表製程上做得到。</p><p>【過場】改得動了，下一個問題是：怎麼知道改得對？</p><p>【備查】重設或切換模型會清掉步驟記錄。</p></aside>
 </section>
-<section class="slide" id="tem" data-part="2" data-min="1.5" data-short="回到截面：region mask 驗收">
+<section class="slide" id="tem" data-part="2" data-min="2" data-short="改得對不對：拿截面對答案">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">回到我們的截面：把追問變成可以算的 reward<span class="newtag">LIVE</span><span class="en">Cross-section → Code → Region Mask</span></h2>
-<p class="s-thesis">直接和原圖比，能檢查<b>像不像</b>；要量準尺寸，就改和<b>標好的各層輪廓（GT mask）</b>比：IoU、邊界、CD 都能算，第 2 頁的追問就有了答案卷。</p></header>
+<h2 class="s-title">改得動，也要改得對：拿截面來對答案<span class="newtag">LIVE</span></h2>
+<p class="s-thesis">上一頁改了製程，但怎麼知道改得對？回到第 2 頁那張截面：和原圖比，只知道<b>像不像</b>；和<b>標好的各層輪廓（GT mask）</b>比，才知道<b>尺寸對不對</b>。</p></header>
 <div class="s-body w66">
   <div class="col"><div class="fig grow">
-    <div class="fig-title"><span>調截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">讓 reward 自動搜尋</button></div>
+    <div class="fig-title"><span>調截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">照著誤差自動修正</button></div>
     <div class="row2" style="gap:10px">
       <figure><div id="tm-t"></div><figcaption><b style="color:#9a7400">GT</b>：目標影像＋GT mask（黃）</figcaption></figure>
       <figure><div id="tm-c"></div><figcaption>程式渲染：藍＝程式的 mask，黃虛線＝GT</figcaption></figure>
@@ -1435,24 +1446,26 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
       </div>
     </div>
     <div class="scores" style="grid-template-columns:repeat(4,minmax(0,1fr))">
-      <div id="tm-sg"><b>—</b>全域灰階相似度</div>
+      <div id="tm-sg"><b>—</b>像不像：灰階相似度</div>
       <div id="tm-iou"><b>—</b>Mask IoU ↑</div>
       <div id="tm-bd"><b>—</b>邊界平均誤差 ↓</div>
       <div id="tm-cd"><b>—</b>右上層厚度誤差（CD）↓</div>
     </div>
+    <p class="tm-rw">後三個分數看的是尺寸。拿它們引導程式修正，就叫 <b>reward</b>。</p>
   </div></div>
   <div class="col">
-    <div class="chain" style="font-size:15px"><span>截面影像</span><i>→</i><span>幾何程式</span><i>→</i><span>渲染 mask</span><i>→</i><span class="hl">和 GT region mask 比</span><i>→</i><span>reward</span></div>
-    <div class="dirs">
-      <div class="card key"><h4>最直接的延伸　截面 → 幾何程式 → 各層 region mask</h4><p>寫程式、渲染、和 GT 比，reward 用 <b>IoU＋邊界＋CD</b>（critical dimension：層厚、線寬、間距）。先不渲染灰階：TEM 對比受材料、厚度、成像條件影響，畫面像也不代表尺寸對（第 19 頁）。</p></div>
-      <div class="card"><h4>其他路線　VLM 操作 SAM2 多輪分割</h4><p>工程上最快見效：VLM 決定 prompt、看 overlay、再修。</p></div>
-      <div class="card"><h4>其他路線　Mask 品質估計＋選擇性修正</h4><p>推論時沒有 GT，先估這張 mask 值不值得信，再決定要不要改。</p></div>
-    </div>
-    <div class="card alt" style="margin-top:auto"><h4>為什麼不直接訓練分割網路？</h4><p>分割網路輸出像素；程式直接給出<b>層數和 CD</b>，可以改一行重畫、內建「層與層平行、等距」這類結構約束，需要的標註也可能更少。兩者不互斥：分割結果可以當程式的起點。</p></div>
+    <div class="card key"><h4>這些追問，現在每題都能對答案</h4>
+      <table class="t tm-qa"><thead><tr><th></th><th>程式現在寫</th><th>正解</th><th></th></tr></thead><tbody id="tm-qa"></tbody></table></div>
+    <div class="card tm-four"><h4>前面四種能力，這一頁全用上</h4>
+      <button type="button" data-goid="verify"><b>① 畫回去</b><span>和答案比，算出誤差</span></button>
+      <button type="button" data-goid="labels"><b>② 導出標註</b><span>程式直接給出各層 mask</span></button>
+      <button type="button" data-goid="space"><b>③ 寫成數字</b><span>層數、厚度、間距直接讀</span></button>
+      <button type="button" data-goid="edit"><b>④ 改一行</b><span>改 count 或 gap，整張重畫</span></button></div>
+    <div class="card alt" style="margin-top:auto"><h4>還差一步</h4><p>這裡的程式是我們先寫好的。真正要的是：<b>給一張圖，模型自己寫出程式</b>。接下來看兩條路：不訓練，和訓練。</p></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">路線整理自研究筆記；截面由程式生成，單位 px</span></footer>
-<aside class="nt"><p>回到開場那張截面。起點就用第 2 頁 VLM 的回答：三層，每層一樣大。</p><p>先看左下角第一個數字：整張圖的灰階相似度是 0.991，看起來幾乎滿分。但層數是錯的，厚度也差了 12 px。</p><p>這裡要分清楚兩種答案卷。前面直接和原圖比，不用標註，但只能檢查像不像。要量準尺寸，就要和標好的各層輪廓比，也就是 GT mask。</p><p>【操作】把層數切成 2，再拖動右側第 2 層的高度</p><p>大家看，灰階相似度幾乎不動，但是 mask IoU、邊界誤差、厚度誤差都跟著變。這三個才是我們真正在乎的。</p><p>【操作】按「讓 reward 自動搜尋」</p><p>把這三個合成一個分數，讓程式自己找，參數就會收斂到正確答案。這種拿來引導模型的分數，就叫 reward，後面會一直用到。</p><p>【過場】到這裡，我們都假設程式已經寫好了。那程式從哪裡來？有兩條路。</p><p>【Q&amp;A】GT mask 從哪裡來？不是又要標註嗎？　這張圖是程式生成的，所以 GT 是現成的。真實影像需要一批標好的 region mask 或量測值；要多少張，目前沒有實驗數據。</p><p>【Q&amp;A】為什麼不直接訓練分割網路？　分割網路輸出像素，層數和 CD 還要再算；程式直接給數字、可以改，也能內建「層與層平行」這類約束。兩者不互斥，分割結果可以當程式的起點。</p></aside>
+<footer class="s-foot"><span class="src">截面由程式生成，所以有標準答案；單位 px</span></footer>
+<aside class="nt"><p>上一頁我們改了製程，畫面也跟著變。但是改得對不對，光看畫面不知道，要有答案可以對。</p><p>所以回到第 2 頁那張截面。它是程式畫的，每個尺寸我們都有標準答案。當時 VLM 說三層、右邊兩層一樣大，我們就把這個回答寫成程式，當作起點。</p><p>先看左下角第一個數字：灰階相似度 0.991，看起來幾乎滿分。但是看右上角的表，層數錯了，右邊上層的大小也錯了。</p><p>所以答案卷有兩種。和原圖比，不用標註，但只知道像不像。和標好的各層輪廓比，也就是 GT mask，才知道尺寸對不對。</p><p>【操作】把層數切成 2，再拖動右側第 2 層的高度</p><p>大家看，灰階相似度幾乎不動，後面三個分數卻一直在變，右邊的表也一題一題變成打勾。</p><p>【操作】按「照著誤差自動修正」</p><p>現在讓程式照著誤差自己改，最後會停在正確答案。這種拿來引導修正的分數，就叫 reward，後面會一直用到。</p><p>這一頁也把前面四種能力都用上了：畫回去對答案、直接導出 mask、尺寸就是數字、改一行就重畫。</p><p>【過場】不過這裡的程式是我們先寫好的。真正要的是，給一張圖，模型自己把程式寫出來。怎麼做到？有兩條路。</p><p>【Q&amp;A】GT mask 從哪裡來？不是又要標註嗎？　這張圖是程式生成的，所以 GT 是現成的。真實影像需要一批標好的 region mask 或量測值；要多少張，目前沒有實驗數據。</p><p>【Q&amp;A】為什麼不直接訓練分割網路？　分割網路輸出像素，層數和 CD 還要再算；程式直接給數字、可以改，也能內建「層與層平行」這類約束。兩者不互斥，分割結果可以當程式的起點。</p><p>【Q&amp;A】還有別的做法嗎？　有。一是讓 VLM 操作 SAM2，看結果多輪修正，工程上最快見效。二是先估計 mask 的品質，只修不可靠的。</p><p>【備查】CD 是 critical dimension，指層厚、線寬、間距這類關鍵尺寸。自動修正只用邊界誤差當分數；正式的 reward 建議 IoU、邊界、CD 一起用。</p></aside>
 </section>
 
 <!-- ===== 3 免訓練 ===== -->
@@ -1590,7 +1603,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <p class="s-thesis">同樣三個候選，換一種量法，最佳答案就不同。所以 reward 要<b>同時看尺寸與結構</b>，不能只看外觀。</p></header>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">截面幾何以 px 量測 · IoU 與厚度由截面參數即時算出</span></footer>
-<aside class="nt"><p>第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。現在看這件事對訓練的影響。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁把 IoU、邊界和 CD 合在一起的原因。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
+<aside class="nt"><p>第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。現在看這件事對訓練的影響。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
 </section>
 
 <!-- ===== 6-1 回到截面 ===== -->
@@ -1621,7 +1634,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <p class="s-thesis">同一目標取樣 8 條 rollout，<b>高於同組其他結果的就鼓勵，低於的就抑制</b>。所以 reward 看漏什麼，模型就會跟著學錯：看<b>層數畫錯的 #02</b>。</p></header>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">CodingDINO §3.3[^cdr]、方法說明[^cdm]　｜　Tables 10–11[^cdm]；proxy reward 與 IoU 由頁面即時計算</span></footer>
-<aside class="nt"><p>【備查】備用頁：被問到 GRPO 怎麼更新時再翻到這裡。</p><p>這一頁只講一件事：模型怎麼從 8 次嘗試中學習。</p><p>【第 1 步】同一張截面，模型寫了 8 次程式。請先記住紅框的 2 號：目標是兩層，它畫了三層。</p><p>【第 2 步】打分數。如果只看全圖外觀，2 號有 0.98，幾乎滿分；4 號跑不起來，零分。</p><p>【第 3 步】每一條和其他 7 條的平均比。高於平均就鼓勵，低於平均就抑制。問題來了：2 號明明畫錯，卻被鼓勵。</p><p>【第 4 步】同樣 8 個結果，只把 reward 換成 region mask IoU，2 號就由正轉負，更新方向才對。Reward 看漏什麼，模型就會跟著學錯。</p><p>【備查】這裡的外觀分數是 4 × 4 灰階 cosine，不是論文的 DINO 分數。第 11 頁的 reward 除了 IoU，還加上邊界和 CD。</p><p>【備查】目標函數：J(θ) = E[min(r·Â, clip(r, 1−ε, 1+ε)·Â)]，Âᵢ = (Rᵢ − 其餘平均) / (σ + 10⁻⁶)。同一條軌跡所有輪次的動作 token 共用同一個 Â。</p><p>【備查】論文設定：512 GPUs；batch 128 × 8 = 1,024；clip [0.8, 1.2]；dual-clip 3；KL 係數 0；learning rate 5×10⁻⁷ 升到 10⁻⁶；temperature 1.0；每條最多 render 6 次；最多 100 次更新。</p></aside>
+<aside class="nt"><p>【備查】備用頁：被問到 GRPO 怎麼更新時再翻到這裡。</p><p>這一頁只講一件事：模型怎麼從 8 次嘗試中學習。</p><p>【第 1 步】同一張截面，模型寫了 8 次程式。請先記住紅框的 2 號：目標是兩層，它畫了三層。</p><p>【第 2 步】打分數。如果只看全圖外觀，2 號有 0.98，幾乎滿分；4 號跑不起來，零分。</p><p>【第 3 步】每一條和其他 7 條的平均比。高於平均就鼓勵，低於平均就抑制。問題來了：2 號明明畫錯，卻被鼓勵。</p><p>【第 4 步】同樣 8 個結果，只把 reward 換成 region mask IoU，2 號就由正轉負，更新方向才對。Reward 看漏什麼，模型就會跟著學錯。</p><p>【備查】這裡的外觀分數是 4 × 4 灰階 cosine，不是論文的 DINO 分數。第 11 頁除了 IoU，還看邊界和 CD。</p><p>【備查】目標函數：J(θ) = E[min(r·Â, clip(r, 1−ε, 1+ε)·Â)]，Âᵢ = (Rᵢ − 其餘平均) / (σ + 10⁻⁶)。同一條軌跡所有輪次的動作 token 共用同一個 Â。</p><p>【備查】論文設定：512 GPUs；batch 128 × 8 = 1,024；clip [0.8, 1.2]；dual-clip 3；KL 係數 0；learning rate 5×10⁻⁷ 升到 10⁻⁶；temperature 1.0；每條最多 render 6 次；最多 100 次更新。</p></aside>
 </section>
 
 <section class="slide" id="compare" data-part="7" data-min="0" data-short="Backup：和原圖比較的方法">
@@ -2827,6 +2840,8 @@ SAFE('tem',()=>{
     put('tm-iou',m.iou.toFixed(3),m.iou>.985,m.iou<.9);
     put('tm-bd',m.bd.toFixed(1)+' px',m.bd<1,m.bd>8);
     put('tm-cd',m.cd.toFixed(0)+' px',m.cd<1,m.cd>5);
+    const r=cur.stacks[1][1],g1=GT.stacks[1][1],sz=x=>`${x.w} × ${x.h}`;
+    $('tm-qa').innerHTML=[['有幾層？',n,GT.count],['右邊上層多大？',n>1?sz(r):'沒有這層',sz(g1)],['層與層隔多遠？',cur.gap,GT.gap]].map(([q,a,t])=>`<tr><td>${q}</td><td class="n">${a}</td><td class="n">${t}</td><td class="${a===t?'ok':'no'}">${a===t?'✓':'✗'}</td></tr>`).join('');
     C.ov.innerHTML=nsBoxes(cur,null,{color:NS_PROG,fill:NS_PROG+'99',sw:3,label:false})+gtOv(false)+nsLegend(Y1,[['prog','程式的 mask'],['gtdash','GT mask']]);
     return m;
   }
@@ -2836,16 +2851,16 @@ SAFE('tem',()=>{
   Object.values(sl).forEach(x=>x.addEventListener('input',()=>{stop();pull();update(true)}));
   $('tm-n').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;stop();cur.count=+b.dataset.n;update(false)});
   let timer=null;const btn=$('tm-go');
-  function stop(){clearInterval(timer);timer=null;btn.textContent='讓 reward 自動搜尋'}
+  function stop(){clearInterval(timer);timer=null;btn.textContent='照著誤差自動修正'}
   /* 搜尋只看 mask 的邊界誤差（相當於用 GT mask 當 reward），不看全域相似度 */
   const score=P=>-NSX.boundary(P,GT);
-  btn.addEventListener('click',()=>{if(timer){stop();return}btn.textContent='搜尋中…（再按停止）';
+  btn.addEventListener('click',()=>{if(timer){stop();return}btn.textContent='修正中…（再按停止）';
     timer=setInterval(()=>{const base=score(cur);let best=null,bs=base;
       for(const dn of [-1,0,1])for(const dh of [-1,0,1])for(const dw of [-2,0,2])for(const dg of [-1,0,1]){
         if(!dn&&!dh&&!dw&&!dg)continue;const P=nsClone(cur);P.count+=dn;if(P.count<1||P.count>3)continue;
         const r=P.stacks[1][1];r.h+=dh;r.w+=dw;P.gap+=dg;if(r.h<22||r.h>80||r.w<90||r.w>320||P.gap<55||P.gap>90)continue;
         const sc=score(P);if(sc>bs+1e-9){bs=sc;best=P}}
-      if(best){Object.assign(cur,best);push();update(true)}else{stop();btn.textContent='已收斂：再按一次重新開始';update(false)}},90)});
+      if(best){Object.assign(cur,best);push();update(true)}else{stop();btn.textContent='已對準答案';update(false)}},90)});
   document.addEventListener('slide',e=>{if(e.detail!=='tem'){stop();return}
     if(!shown){shown=true;setTimeout(()=>{nsDraw(T.cv,GT);T.ov.innerHTML=gtOv(true)+nsLegend(Y1,[['gtfill','GT mask']]);update(false)},30)}});
   push();readout();
