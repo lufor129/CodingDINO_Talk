@@ -1,6 +1,6 @@
 # Image as Executable Code · v6
 
-CodingDINO 論文導讀的互動式簡報（24 頁，固定 16:9 畫布）。
+CodingDINO 論文導讀的互動式簡報（25 頁，固定 16:9 畫布）。
 
 故事主線：
 - 從影像理解的四個痛點談起：驗不了、標不起、看不準、改不動。
@@ -46,6 +46,6 @@ cd TEM_Lab && npm install && ./pack.sh   # 產生 TEM_Lab.html
 ## 出處與授權
 
 - 論文：Yu et al., *Learning to Represent What We See as Code with Agentic Reinforcement Learning*（CodingDINO），[arXiv:2611.40817](https://arxiv.org/abs/2611.40817)。
-- 論文圖片採 CC BY 4.0，每頁頁尾都標了出處；第 13 頁的生成對比圖是從附錄 Fig. 6–8 逐格裁切。
+- 論文圖片採 CC BY 4.0，每頁頁尾都標了出處；第 12 頁的生成對比圖是從附錄 Fig. 6–8 逐格裁切。
 - benchmark 數字皆為原作者自報。
 - 截面影像、互動 demo 的分數與訓練過程都在瀏覽器裡即時計算，不是論文的實驗結果。

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Image as Executable Code · v6</title>
-<meta name="claude:search" content="一份 24 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，數字旁的小標號可點開出處。內容從影像理解的四個痛點（驗不了、標不起、看不準、改不動）談起，示範把影像寫成可執行程式的四種能力，並用一張奈米片元件截面貫穿全場：先示範製程模擬與 region mask、CD 驗收，再一句話帶過免訓練的做法，再說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，最後談 reward 的侷限。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，也可稱為論文導讀投影片。">
+<meta name="claude:search" content="一份 25 頁的互動式組會簡報，固定 16:9 畫布：每頁有標題、一句結論、可操作的圖與重點卡，數字旁的小標號可點開出處。內容從影像理解的四個痛點（驗不了、標不起、看不準、改不動）談起，示範把影像寫成可執行程式的四種能力，並用一張奈米片元件截面貫穿全場：先示範製程模擬與 region mask、CD 驗收，再說明 CodingDINO 如何用 SFT 與 agentic RL（GRPO）、以凍結 DINO 的重建相似度當 reward 訓練，最後談 reward 的侷限。內含截面追問、渲染比對、3D 標註導出、製程模擬、post-training 流程圖、GRPO 排序長條與 region mask 重算等即時 demo，也可稱為論文導讀投影片。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
@@ -842,6 +842,34 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 .hk-src{display:flex;gap:36px;margin:0;position:relative;top:-3px;font-size:17px;line-height:1.4;color:var(--ink-2);white-space:nowrap}
 .hk-src b{margin-right:10px;padding:1px 9px;border-radius:3px;background:var(--accent-soft);color:var(--accent)}
 .hk-src b.own{background:var(--accent-2-soft);color:var(--accent-2)}
+/* p10: source image next to the lab */
+.pl-wrap{flex:1;min-height:0;display:grid;grid-template-columns:330px minmax(0,1fr);gap:16px}
+.pl-src{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.pl-src figure{margin:0;border:2px solid #d9a800;border-radius:4px;overflow:hidden;background:#fff}
+.pl-src figcaption{padding:7px 12px;background:#ffe27a;font-size:18px;color:var(--ink)}
+.pl-src img{display:block;width:100%;height:auto}
+.pl-src>i{font-style:normal;text-align:center;font-size:26px;line-height:1;color:var(--accent);font-weight:700}
+.pl-src>div{padding:12px 14px;border:1px solid var(--line);border-radius:4px;background:var(--accent-soft)}
+.pl-src>div b{display:block;font-size:19px}.pl-src>div span{font-size:16px;color:var(--ink-2)}
+#tem figcaption .by{margin-right:10px;padding:1px 8px;border-radius:3px;background:var(--accent);color:#fff}
+#name #nm-tab{font-size:18px}#name #nm-tab td:first-child{width:130px;white-space:nowrap}
+/* Three-stage bars */
+.b-key .z,.b-bars .z{background:#d9a441}.b-key .m,.b-bars .m{background:#a9b5c4}.b-key .m{margin-left:14px}
+.b-key span{margin-left:auto;color:var(--ink-3)}
+.lab5 .b-grid.one .b-row{grid-template-columns:220px 1fr 270px 100px;padding:6px 0}
+.lab5 .b-grid.one .b-bars{gap:3px}.lab5 .b-grid.one .b-bars i{height:12px}
+#bench2d .l-player,#bench3d .l-player{visibility:hidden}
+/* p18: challenges */
+.is-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-self:stretch;grid-column:1/-1;margin-top:10px}
+.is-card{display:flex;flex-direction:column;text-align:left;font:inherit;color:var(--ink);padding:20px;border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:4px;background:#fff}
+.is-card.hot{border-color:#eccab4;border-top-color:var(--accent-2);background:var(--accent-2-soft)}
+.is-n{font-size:34px;line-height:1;color:var(--accent)}.hot .is-n{color:var(--accent-2)}
+.is-card h3{margin:16px 0 10px!important;font-size:23px;line-height:1.35}
+.is-card h3+p{min-height:86px}
+.is-card p{margin:0;font-size:19px;line-height:1.5;color:var(--ink-2)}
+.is-card .is-do{margin-top:18px;padding-top:12px;border-top:1px solid var(--line-strong)}
+.is-do b{display:block;font-size:16px;color:var(--accent)}
+.is-card em{margin-top:auto;font-style:normal;font-weight:700;color:var(--accent-2);font-size:17px}
 
 /* Post-training lab, on the deck's 1600 × 900 stage */
 .lab5{flex:1;display:grid;grid-template-rows:1fr 122px;gap:14px;min-height:0;--violet:#6340ae}
@@ -1189,13 +1217,12 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
       <p class="sub">把影像寫成程式：驗得了、標得起、看得準、改得動</p>
       <p class="lede">VLM 能描述一張圖，卻沒辦法證明自己看對了。把影像寫成<b>可以執行的程式</b>，畫回去就能比對、改一行就能編輯；影像本身也能變成<b>訓練回饋</b>。</p>
     </div>
-    <ol class="agenda" aria-label="六個部分">
+    <ol class="agenda" aria-label="五個部分">
       <li><button type="button" data-goid="ask"><span>①</span>Image Understanding 的痛點</button></li>
-      <li><button type="button" data-goid="name"><span>④</span>Training：CodingDINO</button></li>
+      <li><button type="button" data-goid="ptmap"><span>④</span>Post-training 細節</button></li>
       <li><button type="button" data-goid="gallery"><span>②</span>Image as Code 的四種能力</button></li>
-      <li><button type="button" data-goid="ptmap"><span>⑤</span>Post-training 細節</button></li>
-      <li><button type="button" data-goid="handoff"><span>③</span>Without training</button></li>
-      <li><button type="button" data-goid="takeaway"><span>⑥</span>Takeaway ＆ Future</button></li>
+      <li><button type="button" data-goid="takeaway"><span>⑤</span>Takeaway ＆ Future</button></li>
+      <li><button type="button" data-goid="name"><span>③</span>CodingDINO</button></li>
     </ol>
     <div class="meta">2026-12 · 主要文獻：CodingDINO（arXiv:2611.40817）<br>←/→ 翻頁 · O 總覽 · N 講稿 · P 講者視窗 · F 全螢幕 · 每頁的圖都可以操作</div>
   </div>
@@ -1327,8 +1354,8 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
     <div class="fact" style="margin-top:auto"><div class="v" id="vf-best">—</div><div class="d">自動試完的最小誤差：試到原位就歸零</div></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">Three.js 即時渲染；分數為平均像素誤差，CodingDINO 的 reward 見第 17–18 頁</span></footer>
-<aside class="nt"><p>左邊是原圖，中間是程式畫出來的，右邊是兩張相減。</p><p>【操作】拖動 notebook.x 滑桿</p><p>我只改一個數字，筆記本的位置。右邊馬上亮起來：舊位置和新位置都亮，連影子都看得到。它不只說你錯了，還告訴你錯在哪。</p><p>【操作】按「自動試 11 個位置」</p><p>現在讓它自己試 11 個位置，每個都跑一次、算一次誤差。回到正確位置，誤差就歸零。</p><p>重點是，我們沒有標準答案程式，只有原圖，就能判斷哪一份程式比較好。</p><p>但這只是在搜尋這一張圖的參數，下一張圖要從頭再來。怎麼把經驗留在模型裡，是後面 post-training 要講的。</p><p>【過場】能驗證之後，第二個好處是標註變成免費的。</p><p>【Q&amp;A】相減不是對平移很敏感嗎？　對，所以 CodingDINO 不用像素差，改用 DINO 特徵。各種比法的優缺點在備用頁第 23 頁。</p></aside>
+<footer class="s-foot"><span class="src">Three.js 即時渲染；分數為平均像素誤差，CodingDINO 的 reward 見第 16–17 頁</span></footer>
+<aside class="nt"><p>左邊是原圖，中間是程式畫出來的，右邊是兩張相減。</p><p>【操作】拖動 notebook.x 滑桿</p><p>我只改一個數字，筆記本的位置。右邊馬上亮起來：舊位置和新位置都亮，連影子都看得到。它不只說你錯了，還告訴你錯在哪。</p><p>【操作】按「自動試 11 個位置」</p><p>現在讓它自己試 11 個位置，每個都跑一次、算一次誤差。回到正確位置，誤差就歸零。</p><p>重點是，我們沒有標準答案程式，只有原圖，就能判斷哪一份程式比較好。</p><p>但這只是在搜尋這一張圖的參數，下一張圖要從頭再來。怎麼把經驗留在模型裡，是後面 post-training 要講的。</p><p>【過場】能驗證之後，第二個好處是標註變成免費的。</p><p>【Q&amp;A】相減不是對平移很敏感嗎？　對，所以 CodingDINO 不用像素差，改用 DINO 特徵。各種比法的優缺點在備用頁第 22 頁。</p></aside>
 </section>
 
 <!-- ===== 2-2 標註 ===== -->
@@ -1416,20 +1443,26 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>程式裡的每個數字，都是一個可以轉的旋鈕。</p><p>【操作】拖動 lens.spread 滑桿</p><p>左邊我只改一個數字，鏡頭的每一節就沿著光軸拉開，機身不動。</p><p>【操作】右邊依序切「抬高攝影機」「紙箱加寬」「只留一匹馬」</p><p>右邊是論文的三個例子。模型看完影片寫出 Three.js，作者再改程式。攝影機抬高、紙箱加寬三倍、一群馬只留一匹，都是改一行，而且整段影片一起變。</p><p>要說清楚的是，這是作者手動改的，不是模型自己決定的。紙箱加寬後機器人抓不抓得穩，還要靠物理驗證。</p><p>【過場】紙箱可以這樣改，那我們的截面呢？</p></aside>
 </section>
 
-<section class="slide" id="proclab" data-part="2" data-min="1" data-short="Process Lab · 改一道製程">
+<section class="slide" id="proclab" data-part="2" data-min="1.5" data-short="Process Lab · 改一道製程">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title"><span class="ptag">痛點 ④</span>Process Lab：改一道製程，截面跟著變<span class="newtag">LIVE</span></h2>
-<p class="s-thesis">上一頁改的是紙箱；換成我們的截面。結構寫成程式後，<b>沉積 10 px 的 SiO₂</b> 就是一行指令：套用後切到<b>比較</b>，紅線是原本的輪廓。</p></header>
-<div style="position:relative;flex:1;min-height:0;border:1px solid var(--line);background:white;overflow:hidden">
+<p class="s-thesis">上一頁改的是紙箱；換成我們的截面。左邊的 <b>TEM 影像</b>寫成程式後，<b>沉積 10 px 的 SiO₂</b> 就是一行指令；切到<b>比較</b>，紅線是原本的輪廓。</p></header>
+<div class="pl-wrap">
+<div class="pl-src">
+  <figure><figcaption><b>原始 TEM 影像</b></figcaption><img src="img/tem_source.jpg" width="750" height="366" alt="原始 TEM 截面影像：八組堆疊，每組三層橫片"></figure>
+  <i>↓</i><div><b>描出輪廓，寫成程式</b><span>8 組堆疊，每組 3 層橫片</span></div>
+  <i>↓</i><div><b>沿縱深拉伸成 3D</b><span>右邊的模型就是從這張圖來的</span></div>
+</div>
+<div style="position:relative;min-width:0;border:1px solid var(--line);background:white;overflow:hidden">
 <iframe id="process-lab" title="Process Lab 截面幾何與材料製程模擬器" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
 <div id="process-static" hidden style="position:absolute;inset:0;background:white;text-align:center">
 <p style="margin:4px 0">此瀏覽器無法啟動 WebGL 2，以下為靜態預覽。<button type="button" class="btn" id="process-retry">重新載入</button></p>
 <img alt="Process Lab 立體陣列與製程參數預覽" style="max-width:100%;height:calc(100% - 55px);object-fit:contain">
-</div></div>
+</div></div></div>
 <footer class="s-foot"><span class="src">Process Lab · 等截面延伸，尺寸以影像 px 表示。只計算幾何形狀，未校準材料、製程速率或電性；顏色只區分材料。</span></footer>
-<aside class="nt"><p>這一頁把同樣的事放到我們的截面上：結構寫成程式之後，一道製程，就是對程式下一個指令。</p><p>【操作】拖曳 3D 圖看縱深，再切到正面</p><p>【操作】保留預設的 SiO₂、10 px，按「套用步驟」，再切「比較」</p><p>沉積 10 px 的二氧化矽，就是一行指令。紅線是原本的輪廓，外面多出來的就是新長的材料。</p><p>【操作】把製程改成表面蝕刻，選同一種材料、5 px，再套用一次</p><p>再蝕刻 5 px，右邊的步驟記錄和截面面積都會跟著更新。做錯了可以復原上一步。</p><p>要提醒的是，這裡只算幾何形狀，沒有校準材料和製程速率。幾何上改得動，不代表製程上做得到。</p><p>【過場】改得動了，下一個問題是：怎麼知道改得對？</p><p>【備查】重設或切換模型會清掉步驟記錄。</p></aside>
+<aside class="nt"><p>這一頁把同樣的事放到我們的截面上。左邊是原始的 TEM 影像，右邊的 3D 模型就是從這張圖來的：先描出輪廓、寫成程式，再沿縱深拉伸。</p><p>結構寫成程式之後，一道製程，就是對程式下一個指令。</p><p>【操作】拖曳 3D 圖看縱深，再切到正面</p><p>【操作】保留預設的 SiO₂、10 px，按「套用步驟」，再切「比較」</p><p>沉積 10 px 的二氧化矽，就是一行指令。紅線是原本的輪廓，外面多出來的就是新長的材料。</p><p>【操作】把製程改成表面蝕刻，選同一種材料、5 px，再套用一次</p><p>再蝕刻 5 px，右邊的步驟記錄和截面面積都會跟著更新。做錯了可以復原上一步。</p><p>要提醒的是，這裡只算幾何形狀，沒有校準材料和製程速率。幾何上改得動，不代表製程上做得到。</p><p>【過場】改得動了，下一個問題是：怎麼知道改得對？</p><p>【備查】重設或切換模型會清掉步驟記錄。</p></aside>
 </section>
-<section class="slide" id="tem" data-part="2" data-min="2" data-short="改得對不對：拿截面對答案">
+<section class="slide" id="tem" data-part="2" data-min="2.5" data-short="改得對不對：拿截面對答案">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">改得動，也要改得對：拿截面來對答案<span class="newtag">LIVE</span></h2>
 <p class="s-thesis">上一頁改了製程，但怎麼知道改得對？回到第 2 頁那張截面：和原圖比，只知道<b>像不像</b>；和<b>標好的各層輪廓（GT mask）</b>比，才知道<b>尺寸對不對</b>。</p></header>
@@ -1438,7 +1471,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
     <div class="fig-title"><span>調截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">照著誤差自動修正</button></div>
     <div class="row2" style="gap:10px">
       <figure><div id="tm-t"></div><figcaption><b style="color:#9a7400">GT</b>：目標影像＋GT mask（黃）</figcaption></figure>
-      <figure><div id="tm-c"></div><figcaption>程式渲染：藍＝程式的 mask，黃虛線＝GT</figcaption></figure>
+      <figure><div id="tm-c"></div><figcaption><b class="by">GPT 6.3 Astra 用 HTML Canvas＋JavaScript 寫 code 產生</b></figcaption></figure>
     </div>
     <div class="temrow">
       <pre class="code" id="tm-code" style="font-size:13.5px"></pre>
@@ -1465,52 +1498,37 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
       <button type="button" data-goid="labels"><b>② 導出標註</b><span>程式直接給出各層 mask</span></button>
       <button type="button" data-goid="space"><b>③ 寫成數字</b><span>層數、厚度、間距直接讀</span></button>
       <button type="button" data-goid="edit"><b>④ 改一行</b><span>改 count 或 gap，整張重畫</span></button></div>
-    <div class="card alt" style="margin-top:auto"><h4>還差一步</h4><p>這裡的程式是我們先寫好的。真正要的是：<b>給一張圖，模型自己寫出程式</b>。接下來看兩條路：不訓練，和訓練。</p></div>
+    <div class="card alt" style="margin-top:auto"><h4>還差一步</h4><p>這裡的程式是請 GPT 6.3 Astra 寫的。下一個問題：<b>小模型也能學會看圖寫程式嗎</b>？接下來看 CodingDINO 怎麼訓練。</p></div>
   </div>
 </div>
 <footer class="s-foot"><span class="src">截面由程式生成，所以有標準答案；單位 px</span></footer>
-<aside class="nt"><p>上一頁我們改了製程，畫面也跟著變。但是改得對不對，光看畫面不知道，要有答案可以對。</p><p>所以回到第 2 頁那張截面。它是程式畫的，每個尺寸我們都有標準答案。當時 VLM 說三層、右邊兩層一樣大，我們就把這個回答寫成程式，當作起點。</p><p>先看左下角第一個數字：灰階相似度 0.991，看起來幾乎滿分。但是看右上角的表，層數錯了，右邊上層的大小也錯了。</p><p>所以答案卷有兩種。和原圖比，不用標註，但只知道像不像。和標好的各層輪廓比，也就是 GT mask，才知道尺寸對不對。</p><p>【操作】把層數切成 2，再拖動右側第 2 層的高度</p><p>大家看，灰階相似度幾乎不動，後面三個分數卻一直在變，右邊的表也一題一題變成打勾。</p><p>【操作】按「照著誤差自動修正」</p><p>現在讓程式照著誤差自己改，最後會停在正確答案。這種拿來引導修正的分數，就叫 reward，後面會一直用到。</p><p>這一頁也把前面四種能力都用上了：畫回去對答案、直接導出 mask、尺寸就是數字、改一行就重畫。</p><p>【過場】不過這裡的程式是我們先寫好的。真正要的是，給一張圖，模型自己把程式寫出來。怎麼做到？有兩條路。</p><p>【Q&amp;A】GT mask 從哪裡來？不是又要標註嗎？　這張圖是程式生成的，所以 GT 是現成的。真實影像需要一批標好的 region mask 或量測值；要多少張，目前沒有實驗數據。</p><p>【Q&amp;A】為什麼不直接訓練分割網路？　分割網路輸出像素，層數和 CD 還要再算；程式直接給數字、可以改，也能內建「層與層平行」這類約束。兩者不互斥，分割結果可以當程式的起點。</p><p>【Q&amp;A】還有別的做法嗎？　有。一是讓 VLM 操作 SAM2，看結果多輪修正，工程上最快見效。二是先估計 mask 的品質，只修不可靠的。</p><p>【備查】CD 是 critical dimension，指層厚、線寬、間距這類關鍵尺寸。自動修正只用邊界誤差當分數；正式的 reward 建議 IoU、邊界、CD 一起用。</p></aside>
-</section>
-
-<!-- ===== 3 免訓練 ===== -->
-<section class="slide" id="handoff" data-part="3" data-min="0.5" data-short="Without training">
-<header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">Without training<span class="en">Training-free Approach</span></h2></header>
-<div class="s-body full one-line">
-  <p>不改模型權重，<br>靠<b>提示、工具與流程</b>，<br>讓前沿模型把 spec 寫成<br><strong>Image as Executable Code</strong></p>
-</div>
-<aside class="nt"><p>前面都假設程式已經寫好了；程式從哪來？第一條路是不改模型權重，靠提示、工具與流程，讓前沿模型把 spec 寫成 image as executable code。</p><p>下一頁換另一條路：把經驗訓練進模型的權重。</p></aside>
+<aside class="nt"><p>上一頁我們改了製程，畫面也跟著變。但是改得對不對，光看畫面不知道，要有答案可以對。</p><p>所以回到第 2 頁那張截面。它是程式畫的，每個尺寸我們都有標準答案。當時 VLM 說三層、右邊兩層一樣大，我們就把這個回答當作起點。右邊這張圖，是 GPT 6.3 Astra 用 HTML Canvas 加 JavaScript 寫 code 產生的。</p><p>先看左下角第一個數字：灰階相似度 0.991，看起來幾乎滿分。但是看右上角的表，層數錯了，右邊上層的大小也錯了。</p><p>所以答案卷有兩種。和原圖比，不用標註，但只知道像不像。和標好的各層輪廓比，也就是 GT mask，才知道尺寸對不對。</p><p>【操作】把層數切成 2，再拖動右側第 2 層的高度</p><p>大家看，灰階相似度幾乎不動，後面三個分數卻一直在變，右邊的表也一題一題變成打勾。</p><p>【操作】按「照著誤差自動修正」</p><p>現在讓程式照著誤差自己改，最後會停在正確答案。這種拿來引導修正的分數，就叫 reward，後面會一直用到。</p><p>這一頁也把前面四種能力都用上了：畫回去對答案、直接導出 mask、尺寸就是數字、改一行就重畫。</p><p>【過場】這裡的程式是請 GPT 6.3 Astra 寫的。那小模型也能學會看圖寫程式嗎？接下來介紹 CodingDINO。</p><p>【Q&amp;A】GT mask 從哪裡來？不是又要標註嗎？　這張圖是程式生成的，所以 GT 是現成的。真實影像需要一批標好的 region mask 或量測值；要多少張，目前沒有實驗數據。</p><p>【Q&amp;A】為什麼不直接訓練分割網路？　分割網路輸出像素，層數和 CD 還要再算；程式直接給數字、可以改，也能內建「層與層平行」這類約束。兩者不互斥，分割結果可以當程式的起點。</p><p>【Q&amp;A】還有別的做法嗎？　有。一是讓 VLM 操作 SAM2，看結果多輪修正，工程上最快見效。二是先估計 mask 的品質，只修不可靠的。</p><p>【備查】CD 是 critical dimension，指層厚、線寬、間距這類關鍵尺寸。自動修正只用邊界誤差當分數；正式的 reward 建議 IoU、邊界、CD 一起用。</p></aside>
 </section>
 
 <!-- ===== 4-1 名字 ===== -->
-<section class="slide" id="name" data-part="4" data-min="1.5" data-short="DINO → CodingDINO">
+<section class="slide" id="name" data-part="3" data-min="1.5" data-short="CodingDINO：影像寫程式的特化模型">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">DINO → CodingDINO：一致性的對象換了<span class="en">Why the Name</span></h2>
-<p class="s-thesis">DINO 要求<b>同一張圖的兩種裁切</b>特徵一致；CodingDINO 要求<b>原圖和程式畫出的圖</b>一致。DINO 從被訓練的主角，變成<b>凍結的評分器</b>。</p></header>
+<h2 class="s-title">CodingDINO：專門把影像寫成程式的模型<span class="newtag">特化模型</span></h2>
+<p class="s-thesis">針對 <b>Image as Executable Code</b> 特化：以 27B 的通用模型為底，專門訓練它<b>看圖、寫程式、畫回去比對</b>。</p></header>
 <div class="s-body">
   <div class="col"><div class="paper"><b>論文　arXiv 2611.40817 · 2026 年 11 月 30 日</b><span><b>作者</b>Qize Yu、Hanzhen Zhang、Yue Chen、Jiarui Lu（共同一作）等 18 人</span><span><b>單位</b>小鵬汽車 XPeng、北京大學、香港大學、中國科學院、清華大學、港科大（廣州）、新加坡國立大學</span></div><div class="fig grow">
-    <div class="fig-title"><span>橘色＝被訓練的部分；虛線灰＝凍結</span><div class="seg" id="nm-btn" role="group" aria-label="切換"><button type="button" data-m="dino" aria-pressed="false">DINO</button><button type="button" data-m="cd" aria-pressed="true">CodingDINO</button></div></div>
-    <svg class="flowsvg" id="nm-svg" viewBox="0 0 860 400" role="img" aria-label="DINO 與 CodingDINO 的訓練流程比較"></svg>
-    <figure style="margin-top:auto"><img src="img/dino_strip.png" width="590" height="56" style="max-width:520px" alt="DINO：玫瑰照片約等於雜訊增強版；CodingDINO：玫瑰照片約等於程式畫出的玫瑰"><figcaption>CodingDINO Fig. 1 局部，CC BY 4.0</figcaption></figure>
+    <div class="fig-title"><span>橘色＝被訓練的部分；虛線灰＝凍結</span></div>
+    <svg class="flowsvg" id="nm-svg" viewBox="0 0 860 400" role="img" aria-label="CodingDINO 的訓練流程"></svg>
   </div></div>
   <div class="col">
-    <table class="t sm" id="nm-tab">
-      <thead><tr><th></th><th>DINO</th><th>CodingDINO</th></tr></thead>
-      <tbody>
-        <tr><td><b>要一致的兩樣東西</b></td><td>同一張圖的兩種裁切</td><td>原圖 vs 程式渲染圖</td></tr>
-        <tr><td><b>被訓練的是</b></td><td>vision encoder</td><td>多模態模型（Qwen3.8-27B）</td></tr>
-        <tr><td><b>輸出</b></td><td>特徵向量</td><td>可執行的程式</td></tr>
-        <tr><td><b>怎麼優化</b></td><td>self-distillation</td><td>SFT＋RL（GRPO）</td></tr>
-        <tr><td><b>DINO 的角色</b></td><td>訓練主體</td><td>凍結的評分器</td></tr>
-      </tbody>
-    </table>
-    <div class="card alt nm-note"><p><b>注意</b>CodingDINO 不是新的 DINO；它沒有產出可以取代 DINOv3 的特徵抽取器。</p></div>
+    <table class="t sm" id="nm-tab"><tbody>
+        <tr><td><b>特化的任務</b></td><td>把影像、影片寫成可執行的程式</td></tr>
+        <tr><td><b>基底模型</b></td><td>Qwen3.8-27B（多模態模型）</td></tr>
+        <tr><td><b>輸出</b></td><td>SVG、HTML、Three.js、Blender 等程式</td></tr>
+        <tr><td><b>怎麼訓練</b></td><td>SFT＋RL（GRPO）</td></tr>
+        <tr><td><b>怎麼算對</b></td><td>程式畫出的圖要和原圖一致</td></tr>
+    </tbody></table>
     <div class="nmm" id="nmm">
       <div class="nmm-h"><b>27B 的 CodingDINO 畫得多像？</b><span class="nmm-pick" id="nmm-pick" role="group" aria-label="選擇例子"></span><button type="button" class="btn" id="nmc-open">放大比較 ↗</button></div>
       <div class="nmm-row" id="nmm-row"></div>
       <p class="nmm-line" id="nmm-line"></p>
     </div>
-    <div class="fact" style="margin-top:auto"><div class="v">借眼睛，不換眼睛</div><div class="d">DINOv2、DINOv3 權重全程不動，只用來打分[^cdm]</div></div>
+    <div class="fact" style="margin-top:auto"><div class="v">27B，專做一件事</div><div class="d">論文的六個評測全是「影像或影片 → 程式」，其他任務沒有評測[^cdt]</div></div>
   </div>
 </div>
 <div class="nmc-ov" id="nmc-ov" hidden>
@@ -1522,7 +1540,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
   </div>
   <div class="nmc-side">
     <div class="card"><h4 id="nmc-t">看哪裡</h4><ul class="nmc-obs" id="nmc-obs"></ul></div>
-    <div class="card alt"><h4>同一個 27B，訓練前後差在哪</h4><p>標「同尺寸 · 未訓練」的 Qwen3.8-27B，就是 CodingDINO 的基底模型。兩張的差異包含 harness 與後面要講的 <b>SFT＋RL</b>；單看 RL 的貢獻見第 17–18 頁。</p></div>
+    <div class="card alt"><h4>同一個 27B，訓練前後差在哪</h4><p>標「同尺寸 · 未訓練」的 Qwen3.8-27B，就是 CodingDINO 的基底模型。兩張的差異包含 harness 與後面要講的 <b>SFT＋RL</b>；單看 RL 的貢獻見第 16–17 頁。</p></div>
     <div class="fact" style="margin-top:auto"><div class="v">對手是前沿大模型</div><div class="d">論文的六個評測裡，五個能和 GPT-6 Astra、Opus 5.5 這類前沿模型並駕齊驅；和同尺寸的基底比，全部勝出[^cdt]</div></div>
   </div>
  </div>
@@ -1532,7 +1550,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 </section>
 
 <!-- ===== 4-2 Agent 迴圈 ===== -->
-<section class="slide" id="harness" data-part="4" data-min="2" data-short="Agent 迴圈：實際跑一次" data-steps="8">
+<section class="slide" id="harness" data-part="3" data-min="2" data-short="Agent 迴圈：實際跑一次" data-steps="8">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">Agent 迴圈：實際跑一次<span class="en">One Rollout, Step by Step</span></h2>
 <p class="s-thesis">模型在沙盒裡用 5 組工具：<b>寫程式 → render → 看圖 → 再改</b>，夠像才 finish；改過就要重新 render 才能交，最多 6 次 render。按 → 一步一步跑。</p></header>
@@ -1562,10 +1580,10 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
   <ol class="hn-tl" id="hn-tl" aria-label="這條軌跡的工具呼叫"></ol>
 </div>
 <footer class="s-foot"><span class="src">資料：CodingDINO §3、附錄 B.2[^cdm]；程式由頁面即時執行、分數即時計算</span></footer>
-<aside class="nt"><p>這一頁把一次作答從頭跑到尾。左邊是模型寫的程式，中間是跑出來的圖，右邊是目標。</p><p>【第 1 步】模型先看目標：有房子、樹、太陽，還有一艘帆船。</p><p>【第 2 步】寫出初版，馬上 render。跑得起來，但只有 0.19 分。</p><p>【第 3 步】它把兩張圖並排看，發現三個問題：船頭反了、少一棵樹、太陽太小。</p><p>【第 4 步】動手修改，結果漏了一個括號，執行失敗。注意，錯誤訊息會回到模型的上下文。</p><p>【第 5 步】它照著錯誤訊息補上括號，再跑一次，船和樹都對了，0.46 分。</p><p>【第 6 步】放大右上角，太陽還是太小、位置也偏。</p><p>【第 7 步】改太陽，再 render，0.95 分。</p><p>【第 8 步】再看一次，夠像了，提交。只有提交的這一版才算分，中間的 render 都不算。</p><p>【操作】按「改完沒 render 就交？」</p><p>規則是，最後一次修改之後一定要 render 過。沒驗證就交，reward 直接變成零。</p><p>【過場】這樣從頭到尾的一次作答，叫一條 rollout，最後得到一個分數。拿老師的作答來模仿，就是 SFT；讓模型自己作答很多次、比分數，就是 RL。例子換回我們的截面。</p><p>【備查】這裡的 S 是頁面自己算的簡化版，用顏色分布加版面，不是論文的 DINO reward；論文的算法在第 17 頁。每條最多 render 6 次。</p></aside>
+<aside class="nt"><p>這一頁把一次作答從頭跑到尾。左邊是模型寫的程式，中間是跑出來的圖，右邊是目標。</p><p>【第 1 步】模型先看目標：有房子、樹、太陽，還有一艘帆船。</p><p>【第 2 步】寫出初版，馬上 render。跑得起來，但只有 0.19 分。</p><p>【第 3 步】它把兩張圖並排看，發現三個問題：船頭反了、少一棵樹、太陽太小。</p><p>【第 4 步】動手修改，結果漏了一個括號，執行失敗。注意，錯誤訊息會回到模型的上下文。</p><p>【第 5 步】它照著錯誤訊息補上括號，再跑一次，船和樹都對了，0.46 分。</p><p>【第 6 步】放大右上角，太陽還是太小、位置也偏。</p><p>【第 7 步】改太陽，再 render，0.95 分。</p><p>【第 8 步】再看一次，夠像了，提交。只有提交的這一版才算分，中間的 render 都不算。</p><p>【操作】按「改完沒 render 就交？」</p><p>規則是，最後一次修改之後一定要 render 過。沒驗證就交，reward 直接變成零。</p><p>【過場】這樣從頭到尾的一次作答，叫一條 rollout，最後得到一個分數。拿老師的作答來模仿，就是 SFT；讓模型自己作答很多次、比分數，就是 RL。例子換回我們的截面。</p><p>【備查】這裡的 S 是頁面自己算的簡化版，用顏色分布加版面，不是論文的 DINO reward；論文的算法在第 16 頁。每條最多 render 6 次。</p></aside>
 </section>
 
-<section class="slide" id="ptmap" data-part="5" data-min="1.5" data-short="Post-training 流程總覽" data-steps="5">
+<section class="slide" id="ptmap" data-part="4" data-min="1.5" data-short="Post-training 流程總覽" data-steps="5">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">兩階段 post-training：SFT → Agentic GRPO<span class="en">Overview</span></h2>
 <p class="s-thesis"><b>SFT 教模型怎麼做，RL 讓它做得像、做得穩</b>。論文未使用 TEM 資料，此處以截面任務說明流程；點選頁碼可跳至該節。</p></header>
@@ -1574,46 +1592,46 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>CodingDINO 的 post-training 分兩階段。第一階段用 DeepSeek-V4.1-Flash 的有效軌跡對 Qwen3.8-27B 做 SFT；第二階段以 SFT checkpoint 為初始 policy，在 harness 裡做 agentic GRPO。</p><p>上排是 SFT 的資料流，下排是 RL 迴圈：取樣、計算 reward、更新、再取樣。先說明：論文的訓練與 benchmark 都不是顯微影像，截面只是用來說明流程。</p><p>接下來依序看 SFT、reward 的設計與評測，最後看這種 reward 的限制。GRPO 的更新細節在備用頁，點圖上的 GRPO 可以跳過去。</p></aside>
 </section>
 
-<section class="slide" id="sft" data-part="5" data-min="2.5" data-short="① Supervised Fine-tuning" data-steps="5">
+<section class="slide" id="sft" data-part="4" data-min="2.5" data-short="① Supervised Fine-tuning" data-steps="5">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">SFT：以 teacher 的完整修正軌跡為監督<span class="en">① Supervised Fine-tuning</span></h2>
 <p class="s-thesis">Teacher 靠<b>並排看圖</b>與<b>錯誤訊息</b>決定怎麼改，過程中沒有相似度分數。學生學整段修正：loss 只計 <b>teacher 的動作 token</b>，影像與錯誤訊息只當 context。</p></header>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">CodingDINO 方法說明[^cdm]、Table 3[^cd3]</span></footer>
-<aside class="nt"><p>SFT 就是模仿老師，但模仿的是整個修正過程，不只是最後的答案。那老師怎麼知道哪裡要改？</p><p>【第 1 步】老師先看目標，寫出初稿：畫成三層，右邊的尺寸也不對。這時候它還不知道自己錯了。</p><p>【第 2 步】程式跑完，環境只回傳一張圖，或是一段錯誤訊息，不會告訴它幾分。老師把目標和渲染圖並排看，自己找差異。Prompt 會提醒它比什麼：先比輪廓和部件的間距，再看寬高比、厚度、端點。所以它看出多了一層，還少了中央直柱。</p><p>【第 3 步】Prompt 還要求它先改最大的差異，已經對的不要動。所以它先改層數，補上直柱。</p><p>【第 4 步】大的對了，再放大同一塊區域來比。右上層太寬、太薄，所以把尺寸修到 170 乘 74。</p><p>【第 5 步】最後，系統只檢查這次提交有沒有效：有沒有交、跑不跑得起來、畫面完不完整。通過了，整條軌跡才留下來當教材。</p><p>要分清楚：修正的時候靠的是眼睛看，不是 SSIM，也不是 DINO 分數。DINO 分數要到下一階段 RL 才出現；SSIM 是訓練完才拿來考試的。</p><p>請看下面的時間軸：紫色的部分才計入 loss，也就是老師的動作，像寫程式、修改、呼叫工具。斜線的部分，像目標圖、渲染結果，只是給模型看的上下文。</p><p>所以 SFT 的 loss 不是拿兩張圖來比，而是逐個 token 預測老師下一步會寫什麼。</p><p>【過場】右下角這組數字很關鍵：SFT 之後，SSIM 從 0.777 升到 0.860，但是能成功渲染的比例，從 65% 掉到 49%。只靠模仿，不保證程式跑得起來。所以才需要第二階段的 RL，而 RL 的關鍵就是 reward。</p><p>【Q&amp;A】SFT 的 loss 公式是什麼？　論文沒有寫出公式，只說明 loss mask 選老師的動作 token。依描述應是標準的 masked cross-entropy：L = −(1/|M|) Σ log π(老師的 token | 上下文)。另有 multi-token prediction 輔助 loss，總權重 0.1。</p><p>【Q&amp;A】Render rate 只有 0.488，SSIM 怎麼還有 0.860？　如果失敗算零分，平均不可能這麼高，所以推測 SSIM 只算渲染成功的樣本；這是推論，論文沒有特別說明。</p><p>【備查】比較的項目出自論文 §3.2 與附錄 B.1 的 prompt：「修正最大的可見差異、保留相符的部分、重新 render 再確認」。輪廓、間距、寬高比、彎曲方向、厚度、端點、接觸是 Blender 任務的提示；SVG 任務則看文字大小、樣式和行距。模型也可以用 shell_command 自己跑分析腳本。截面上的像素數字，是我們為了說明而加的。</p><p>【備查】0.650 是原始 Qwen、沒有 harness 的數字。加上 harness 後其實是 0.988，SFT 之後掉到 0.488，見第 24 頁。</p><p>【備查】Context 204,800 tokens；peak learning rate 10⁻⁵，cosine 降到 10⁻⁶。</p></aside>
+<aside class="nt"><p>SFT 就是模仿老師，但模仿的是整個修正過程，不只是最後的答案。那老師怎麼知道哪裡要改？</p><p>【第 1 步】老師先看目標，寫出初稿：畫成三層，右邊的尺寸也不對。這時候它還不知道自己錯了。</p><p>【第 2 步】程式跑完，環境只回傳一張圖，或是一段錯誤訊息，不會告訴它幾分。老師把目標和渲染圖並排看，自己找差異。Prompt 會提醒它比什麼：先比輪廓和部件的間距，再看寬高比、厚度、端點。所以它看出多了一層，還少了中央直柱。</p><p>【第 3 步】Prompt 還要求它先改最大的差異，已經對的不要動。所以它先改層數，補上直柱。</p><p>【第 4 步】大的對了，再放大同一塊區域來比。右上層太寬、太薄，所以把尺寸修到 170 乘 74。</p><p>【第 5 步】最後，系統只檢查這次提交有沒有效：有沒有交、跑不跑得起來、畫面完不完整。通過了，整條軌跡才留下來當教材。</p><p>要分清楚：修正的時候靠的是眼睛看，不是 SSIM，也不是 DINO 分數。DINO 分數要到下一階段 RL 才出現；SSIM 是訓練完才拿來考試的。</p><p>請看下面的時間軸：紫色的部分才計入 loss，也就是老師的動作，像寫程式、修改、呼叫工具。斜線的部分，像目標圖、渲染結果，只是給模型看的上下文。</p><p>所以 SFT 的 loss 不是拿兩張圖來比，而是逐個 token 預測老師下一步會寫什麼。</p><p>【過場】右下角這組數字很關鍵：SFT 之後，SSIM 從 0.777 升到 0.860，但是能成功渲染的比例，從 65% 掉到 49%。只靠模仿，不保證程式跑得起來。所以才需要第二階段的 RL，而 RL 的關鍵就是 reward。</p><p>【Q&amp;A】SFT 的 loss 公式是什麼？　論文沒有寫出公式，只說明 loss mask 選老師的動作 token。依描述應是標準的 masked cross-entropy：L = −(1/|M|) Σ log π(老師的 token | 上下文)。另有 multi-token prediction 輔助 loss，總權重 0.1。</p><p>【Q&amp;A】Render rate 只有 0.488，SSIM 怎麼還有 0.860？　如果失敗算零分，平均不可能這麼高，所以推測 SSIM 只算渲染成功的樣本；這是推論，論文沒有特別說明。</p><p>【備查】比較的項目出自論文 §3.2 與附錄 B.1 的 prompt：「修正最大的可見差異、保留相符的部分、重新 render 再確認」。輪廓、間距、寬高比、彎曲方向、厚度、端點、接觸是 Blender 任務的提示；SVG 任務則看文字大小、樣式和行距。模型也可以用 shell_command 自己跑分析腳本。截面上的像素數字，是我們為了說明而加的。</p><p>【備查】0.650 是原始 Qwen、沒有 harness 的數字。加上 harness 後其實是 0.988，SFT 之後掉到 0.488，見第 23 頁。</p><p>【備查】Context 204,800 tokens；peak learning rate 10⁻⁵，cosine 降到 10⁻⁶。</p></aside>
 </section>
 
-<section class="slide" id="reward" data-part="5" data-min="2" data-short="② Reward 與評測 · 2D" data-steps="4">
+<section class="slide" id="reward" data-part="4" data-min="2.5" data-short="② Reward 與結果 · 2D" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">2D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 2D</span></h2>
-<p class="s-thesis"><b>Training reward</b> 是 GRPO 的最佳化目標，只比<b>全圖外觀特徵</b>；<b>benchmark evaluation</b> 在訓練後進行，另外衡量<b>局部結構、輪廓、DOM 與可編輯性</b>。</p></header>
+<h2 class="s-title">2D 重建：Reward 怎麼算，RL 前後差多少<span class="en">② Reward · 2D</span></h2>
+<p class="s-thesis"><b>Training reward</b> 是 GRPO 的最佳化目標，2D 只比<b>全圖外觀特徵</b>。結果改用官方 benchmark 指標來量，各指標的定義在備用頁第 24 頁。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 2、3、6[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
-<aside class="nt"><p>這兩頁請先分清楚兩個量。藍色的 training reward，是訓練時模型要追求的分數；橘色的 benchmark，是訓練完才拿來考試的指標，不會影響權重。</p><p>【第 1 步】先看 reward。第一關是有效性：要有提交、程式要跑得起來、畫面要完整。</p><p>【操作】點掉其中一個勾</p><p>少一個，整條就是零分。通過之後，再依程式類型算相似度。</p><p>【第 2 步】2D 的算法很簡單：兩張圖都縮到 448 乘 448，分別丟進凍結的 DINOv2 和 DINOv3，各算一個 cosine，再平均。</p><p>【第 3 步】換到 benchmark。右邊這些指標各看不同的東西。</p><p>【操作】點「右移 3 px」，再點「全部改成 path」</p><p>右移 3 個像素，肉眼幾乎看不出來，但 SSIM 和 Edge F1 明顯下降。再看「全部改成 path」：畫面完全一樣，影像指標都滿分，可是 Clean 變成零，因為已經沒有可以編輯的圖形了。</p><p>【第 4 步】結果是：RL 之後，SSIM、Edge F1、VisualScore 都上升；但是 TreeBLEU 和 Clean 小幅下降。這兩個量的是結構和可編輯性，reward 沒有直接量它們，就不保證會跟著變好。</p><p>【過場】2D 只看外觀。到了 3D，還要多看一個東西：深度。</p><p>【Q&amp;A】RL 的 loss 怎麼算？　圖像相似度不是 loss，是 reward，不會對它反向傳播。每條 rollout 的 R 先換成 advantage：Âᵢ = (Rᵢ − 其他 7 條平均) / (σ + 10⁻⁶)；再最大化 min(r·Â, clip(r, 0.8, 1.2)·Â)，對所有模型生成的 token 取平均。r 是新舊 policy 對同一個 token 的機率比，loss 就是這個目標的負值。</p><p>【備查】Reward 加入深度的消融（Table 7，各自重訓 RL）：LPIPS 0.213 → 0.162、MAE 32.33 → 24.20、Edge F1 0.360 → 0.394、TreeBLEU 0.433 → 0.354。2D 的 reward 不含深度，2D 指標卻也變動；可能是 2D、3D 任務共用同一個 policy，這是推測。Table 7 的數字和主表不同，不要互相比較。</p><p>【備查】第 3 步的數值由頁面即時計算，SSIM 是 8 × 8 視窗的簡化版。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO §3.3、附錄 B.3[^cdr] · Tables 2、3、6[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
+<aside class="nt"><p>這兩頁看兩件事：先看訓練時的分數怎麼算，也就是藍色的 training reward；再看訓練前後差多少，用的是橘色的 benchmark，它是訓練完才拿來考試的，不會影響權重。</p><p>【第 1 步】先看 reward。第一關是有效性：要有提交、程式要跑得起來、畫面要完整。</p><p>【操作】點掉其中一個勾</p><p>少一個，整條就是零分。通過之後，再依程式類型算相似度。</p><p>【第 2 步】2D 的算法很簡單：負責打分的是 DINO，它是 Meta 的視覺模型，輸入一張圖，輸出一串代表外觀的數字。兩張圖都縮到 448 乘 448，分別丟進凍結的 DINOv2 和 DINOv3，各算一個 cosine，再平均。</p><p>【第 3 步】結果有三條：黃色是還沒 SFT 的原始模型，灰色是 SFT 之後，藍色是再加 RL。SSIM、Edge F1、VisualScore 都一路上升。但是 TreeBLEU 和 Clean 下降，最後比沒訓練的模型還低。這兩個量的是程式的結構和可編輯性。</p><p>為什麼下降？論文沒有解釋。但有一個線索：同一個 RL 後的模型，如果一次寫完、不看渲染，這兩項是 0.437 和 0.790，比 SFT 還高；邊看邊改之後才變低。所以我們推測，模型反覆修改時，是用程式的結構去換畫面更像。Reward 只看畫面，不會阻止這件事。</p><p>【Q&amp;A】TreeBLEU 和 Clean 為什麼下降？　論文只列出數字，沒有解釋。上面的說法是我們從下表推論的，沒有實驗驗證。</p><p><span class="ntr" style="display:inline-grid;grid-template-columns:repeat(5,9.5em)"><span>指標</span><span>未 SFT</span><span>SFT</span><span>RL 後，一次寫完</span><span>RL 後，邊看邊改</span></span></p><p><span class="ntr" style="display:inline-grid;grid-template-columns:repeat(5,9.5em)"><span>TreeBLEU</span><span>0.421</span><span>0.370</span><span>0.437</span><span>0.353</span></span></p><p><span class="ntr" style="display:inline-grid;grid-template-columns:repeat(5,9.5em)"><span>Clean</span><span>0.811</span><span>0.718</span><span>0.790</span><span>0.701</span></span></p><p><span class="ntr" style="display:inline-grid;grid-template-columns:repeat(5,9.5em)"><span>SSIM（對照）</span><span>0.777</span><span>0.860</span><span>0.838</span><span>0.919</span></span></p><p>【備查】表中數字出自 Tables 2、3，一次寫完是 CodingDINO-Single。TreeBLEU 還和深度有關：Table 7 裡只用 DINO 的三種 reward 是 0.433–0.455，加深度後是 0.354；Clean 沒有這個現象，分別是 0.766–0.789 和 0.782。</p><p>【備查】TreeBLEU 比的是標籤寫法像不像參考 HTML。同一個畫面有很多種正確寫法，分數低不一定代表網頁做錯。</p><p>【備查】未 SFT 是原始的 Qwen3.8-27B，沒有用 harness，所以黃色到灰色的差也包含 harness 的影響。加了 harness 的數字在第 23 頁；各指標的定義在第 24 頁。</p><p>【過場】2D 只看外觀。到了 3D，還要多看一個東西：深度。</p><p>【Q&amp;A】RL 的 loss 怎麼算？　圖像相似度不是 loss，是 reward，不會對它反向傳播。每條 rollout 的 R 先換成 advantage：Âᵢ = (Rᵢ − 其他 7 條平均) / (σ + 10⁻⁶)；再最大化 min(r·Â, clip(r, 0.8, 1.2)·Â)，對所有模型生成的 token 取平均。r 是新舊 policy 對同一個 token 的機率比，loss 就是這個目標的負值。</p><p>【備查】Reward 加入深度的消融（Table 7，各自重訓 RL）：LPIPS 0.213 → 0.162、MAE 32.33 → 24.20、Edge F1 0.360 → 0.394、TreeBLEU 0.433 → 0.354。2D 的 reward 不含深度，2D 指標卻也變動；可能是 2D、3D 任務共用同一個 policy，這是推測。Table 7 的數字和主表不同，不要互相比較。</p></aside>
 </section>
 
-<section class="slide" id="reward3d" data-part="5" data-min="2" data-short="② Reward 與評測 · 3D" data-steps="4">
+<section class="slide" id="reward3d" data-part="4" data-min="2" data-short="② Reward 與結果 · 3D" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">3D 重建：Training Reward 與 Benchmark 評測<span class="en">② Reward vs Evaluation · 3D</span></h2>
-<p class="s-thesis"><b>Training reward</b> 加入相對深度，但仍由<b>2D 渲染圖</b>計算；<b>benchmark evaluation</b> 直接衡量<b>點雲、表面距離與拓樸</b>。外觀一致不保證幾何正確。</p></header>
+<h2 class="s-title">3D 重建：Reward 多看深度，RL 前後差多少<span class="en">② Reward · 3D</span></h2>
+<p class="s-thesis"><b>Training reward</b> 加入相對深度，但仍由<b>2D 渲染圖</b>計算。結果改用官方 benchmark 指標來量，各指標的定義在備用頁第 25 頁。</p></header>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">CodingDINO 附錄 B.3 式 (3)[^cdr] · 指標定義 附錄 A.1[^cda] · Tables 1、4、5[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
-<aside class="nt"><p>同樣兩個量，換成 3D。前兩步是 reward，後兩步是 benchmark。</p><p>【第 1 步】3D 多了一項深度。從一張圖估出來的深度只有相對遠近，所以兩張圖要先各自正規化，再相減。</p><p>【操作】拖動縮放和平移，再拖「後方方塊往前移」</p><p>整體縮放、平移，分數都不變；真的把後面的方塊往前移，分數才下降。</p><p>【第 2 步】所以 3D 的 reward 是三項平均：DINOv2、DINOv3，再加深度。像這裡 0.92、0.82、0.80，平均是 0.847。要注意，三項都還是從 2D 的渲染圖算出來的，沒有直接比 3D 模型。</p><p>【第 3 步】Benchmark 就會直接量 3D。</p><p>【操作】點「手把沒接上」</p><p>看這個馬克杯：手把和杯身差一點點沒接上，外觀幾乎一樣，但拓樸已經錯了，Betti 誤差是 1.0。</p><p>【第 4 步】結果是：外觀大幅進步，SigLIP2 從 0.449 升到 0.887。表面距離 Chamfer 也大幅改善，雖然 reward 沒有直接量它。但是 Betti 中位數，1.000 到 0.971，幾乎沒動。</p><p>所以 reward 沒直接量的東西，可能會跟著變好，也可能不會，沒有保證。</p><p>【過場】那如果我們只用外觀當 reward，在截面上會漏掉什麼？</p><p>【備查】深度用 Depth Anything V2 Small；減中位數，除以對中位數的平均絕對偏差加 10⁻⁶，d = clip(1 − 平均絕對差 / 2, 0, 1)。影片在對齊的時間點逐幀計算再平均。</p><p>【備查】加入深度的消融（Table 7，平均值）：Betti 12.93 → 7.03，降低 45.6%；Chamfer 0.021 → 0.023；Velocity 0.232 → 0.260；AF 0.759 → 0.803。這裡是平均值，主圖的 Betti 是中位數，不能直接比較。</p></aside>
+<footer class="s-foot"><span class="src">CodingDINO 附錄 B.3 式 (3)[^cdr] · Table 1[^cdt] · 圖 Fig. 1[^cdf1]</span></footer>
+<aside class="nt"><p>換成 3D。前兩步看 reward，最後一步看結果。</p><p>【第 1 步】3D 多了一項深度。從一張圖估出來的深度只有相對遠近，所以兩張圖要先各自正規化，再相減。</p><p>【操作】拖動縮放和平移，再拖「後方方塊往前移」</p><p>整體縮放、平移，分數都不變；真的把後面的方塊往前移，分數才下降。</p><p>【第 2 步】所以 3D 的 reward 是三項平均：DINOv2、DINOv3，再加深度。像這裡 0.92、0.82、0.80，平均是 0.847。要注意，三項都還是從 2D 的渲染圖算出來的，沒有直接比 3D 模型。</p><p>【第 3 步】一樣看三條。3D 只做 SFT 幾乎沒有進步：SigLIP2 從 0.436 到 0.449，表面距離 Chamfer 甚至變差。加上 RL 才拉起來，SigLIP2 到 0.887，Chamfer 降到 0.021。但是量拓樸的 Betti，RL 後是 0.971，還不如沒訓練的 0.869。</p><p>所以 reward 沒直接量的東西，可能會跟著變好，也可能不會，沒有保證。</p><p>【過場】論文講到這裡。那如果用在我們公司內，可能會遇到什麼問題？</p><p>【備查】未 SFT 是原始的 Qwen3.8-27B，沒有用 harness。Chamfer 用官方算法，沒有產出模型的會被罰分。各指標的定義在第 25 頁。</p><p>【備查】深度用 Depth Anything V2 Small；減中位數，除以對中位數的平均絕對偏差加 10⁻⁶，d = clip(1 − 平均絕對差 / 2, 0, 1)。影片在對齊的時間點逐幀計算再平均。</p><p>【備查】加入深度的消融（Table 7，平均值）：Betti 12.93 → 7.03，降低 45.6%；Chamfer 0.021 → 0.023；Velocity 0.232 → 0.260；AF 0.759 → 0.803。這裡是平均值，主圖的 Betti 是中位數，不能直接比較。</p></aside>
 </section>
 
-<section class="slide" id="hack" data-part="5" data-min="2" data-short="③ Reward 的限制" data-steps="3">
+<section class="slide" id="hack" data-part="4" data-min="2.5" data-short="③ 公司內可能的 Challenges" data-steps="4">
 <header class="s-head"><div class="s-eyebrow"></div>
-<h2 class="s-title">外觀滿分，尺寸和結構仍可能是錯的<span class="en">③ Limits of Appearance Reward</span></h2>
-<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有討論局部尺寸的誤差，但用在截面時，這個細節可能讓 reward 選錯答案。</p></header>
-<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">我們想探討</b>尺寸差幾 px，外觀分數看得出來嗎？要不要加上 CD 和 mask IoU？</span></p>
+<h2 class="s-title">用在公司內，可能會遇到的 Challenges<span class="en">③ Challenges in Practice</span></h2>
+<p class="s-thesis">這一頁是<b>我們自己的思考，不是論文的結論</b>：論文沒有談到的細節，用在我們的截面影像時，可能會變成問題。</p></header>
+<p class="hk-src"><span><b>論文有談</b>只看外觀不夠，3D 要再加相對深度（Finding 3）[^cd7]</span><span><b class="own">論文沒談</b>局部尺寸準不準、真實 TEM 影像，還有公司內的資料限制</span></p>
 <div class="lab5"></div>
 <footer class="s-foot"><span class="src">表中數字由截面參數即時算出，不是論文的實驗結果</span></footer>
-<aside class="nt"><p>先說明，這一頁是我們自己的思考，不是論文的結論。論文沒有討論局部尺寸的誤差，但我們要用在截面上，就得先想清楚：這個細節會不會讓 reward 選錯答案？</p><p>第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。現在看這件事對訓練可能的影響。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>論文也發現只看外觀不夠，所以在 3D 的 reward 加了深度，但沒有談到精確尺寸。加上 CD 和 mask IoU 是我們的想法，還需要實驗驗證。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】論文怎麼說這個問題？　沒有直接討論尺寸精度，也沒有專門寫限制的段落。最接近的是 Finding 3：有效的 reward 需要一個夠強的外觀特徵，再加一個幾何線索。兩個 DINO 再加深度之後，3D 外觀 SigLIP2 幾乎沒變，0.879 到 0.882；拓撲錯誤 Betti 卻從 12.93 降到 7.03。</p><p>【Q&amp;A】那直接用論文的深度，能量 CD 嗎？　我們判斷不行，但沒有實測。它是相對深度，兩張圖各自正規化，不是實際尺寸；而且只用在 Three.js 和 Blender。</p><p>【備查】加深度也不是每項都變好：Chamfer 四種 reward 都在 0.021–0.024，HTML 的 TreeBLEU 從 0.433 降到 0.354。作者推測深度有用，是因為能分開全域 DINO 特徵混在一起的重疊圖層和移動物件。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
+<aside class="nt"><p>先說明，這一頁是我們自己的思考，不是論文的結論。如果要用在公司內，我們覺得可能會遇到四個 challenges。</p><p>【第 1 步】第一，看起來像，尺寸卻是錯的。論文沒有談局部尺寸，但 CD 差幾個像素，對我們就是大問題。</p><p>第二，標準答案不好拿。真實影像沒有程式參數可以對，要靠人標或量測。</p><p>第三，真實的 TEM 影像更難，雜訊、對比、樣品厚度都會變。</p><p>第四，資料不能外傳。製程影像不能送到外部的 API，所以能在公司內部署的小模型才重要。</p><p>第一點可以直接示範。第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。這裡有三個候選：A、B、C。</p><p>【第 2 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 3 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 4 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>論文也發現只看外觀不夠，所以在 3D 的 reward 加了深度，但沒有談到精確尺寸。加上 CD 和 mask IoU 是我們的想法，還需要實驗驗證。</p><p>【過場】最後，用四點收尾。</p><p>【備查】四個 challenges 和可能的方向都是我們的推測，沒有實驗驗證；論文裡也沒有測過 TEM 影像。</p><p>【Q&amp;A】論文怎麼說尺寸的問題？　沒有直接討論尺寸精度，也沒有專門寫限制的段落。最接近的是 Finding 3：有效的 reward 需要一個夠強的外觀特徵，再加一個幾何線索。兩個 DINO 再加深度之後，3D 外觀 SigLIP2 幾乎沒變，0.879 到 0.882；拓撲錯誤 Betti 卻從 12.93 降到 7.03。</p><p>【Q&amp;A】那直接用論文的深度，能量 CD 嗎？　我們判斷不行，但沒有實測。它是相對深度，兩張圖各自正規化，不是實際尺寸；而且只用在 Three.js 和 Blender。</p><p>【備查】加深度也不是每項都變好：Chamfer 四種 reward 都在 0.021–0.024，HTML 的 TreeBLEU 從 0.433 降到 0.354。作者推測深度有用，是因為能分開全域 DINO 特徵混在一起的重疊圖層和移動物件。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
 </section>
 
 <!-- ===== 6-1 回到截面 ===== -->
 <!-- ===== 6-2 Takeaway ===== -->
-<section class="slide" id="takeaway" data-part="6" data-min="1.5" data-short="Takeaway ＆ Future">
+<section class="slide" id="takeaway" data-part="5" data-min="1.5" data-short="Takeaway ＆ Future">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">Takeaway ＆ Future<span class="en">What to Take Home</span></h2>
 <p class="s-thesis">影像寫成程式，理解就<b>能執行、比對、編輯</b>；影像當答案卷，<b>小模型也學得會</b>。接下來的重點是<b>怎麼評、Reward 怎麼設計</b>，以及<b>怎麼符合物理規則</b>。點卡片看依據。</p></header>
@@ -1626,14 +1644,14 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 </section>
 
 <!-- ===== 出處 ===== -->
-<section class="slide" id="refs" data-part="6" data-min="0" data-short="出處">
+<section class="slide" id="refs" data-part="5" data-min="0" data-short="出處">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">出處<span class="en">References</span></h2>
 <p class="s-thesis">每個數字後面的小標號都能點開；這裡照頁整理。論文圖片為 CC BY 4.0。</p></header>
 <div class="s-body full"><div class="refs" id="refs-list"></div></div>
 <aside class="nt"><p>【備查】這頁不用講。被問到數字出處時，翻到這裡點頁碼。</p></aside>
 </section>
-<section class="slide" id="grpo" data-part="7" data-min="0" data-short="Backup：Agentic GRPO" data-steps="4">
+<section class="slide" id="grpo" data-part="6" data-min="0" data-short="Backup：Agentic GRPO" data-steps="4">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">GRPO：和同組比較，決定往哪個方向更新<span class="en">Agentic GRPO</span></h2>
 <p class="s-thesis">同一目標取樣 8 條 rollout，<b>高於同組其他結果的就鼓勵，低於的就抑制</b>。所以 reward 看漏什麼，模型就會跟著學錯：看<b>層數畫錯的 #02</b>。</p></header>
@@ -1642,7 +1660,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>【備查】備用頁：被問到 GRPO 怎麼更新時再翻到這裡。</p><p>這一頁只講一件事：模型怎麼從 8 次嘗試中學習。</p><p>【第 1 步】同一張截面，模型寫了 8 次程式。請先記住紅框的 2 號：目標是兩層，它畫了三層。</p><p>【第 2 步】打分數。如果只看全圖外觀，2 號有 0.98，幾乎滿分；4 號跑不起來，零分。</p><p>【第 3 步】每一條和其他 7 條的平均比。高於平均就鼓勵，低於平均就抑制。問題來了：2 號明明畫錯，卻被鼓勵。</p><p>【第 4 步】同樣 8 個結果，只把 reward 換成 region mask IoU，2 號就由正轉負，更新方向才對。Reward 看漏什麼，模型就會跟著學錯。</p><p>【備查】這裡的外觀分數是 4 × 4 灰階 cosine，不是論文的 DINO 分數。第 11 頁除了 IoU，還看邊界和 CD。</p><p>【備查】目標函數：J(θ) = E[min(r·Â, clip(r, 1−ε, 1+ε)·Â)]，Âᵢ = (Rᵢ − 其餘平均) / (σ + 10⁻⁶)。同一條軌跡所有輪次的動作 token 共用同一個 Â。</p><p>【備查】論文設定：512 GPUs；batch 128 × 8 = 1,024；clip [0.8, 1.2]；dual-clip 3；KL 係數 0；learning rate 5×10⁻⁷ 升到 10⁻⁶；temperature 1.0；每條最多 render 6 次；最多 100 次更新。</p></aside>
 </section>
 
-<section class="slide" id="compare" data-part="7" data-min="0" data-short="Backup：和原圖比較的方法">
+<section class="slide" id="compare" data-part="6" data-min="0" data-short="Backup：和原圖比較的方法">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">怎麼和原圖比？八種方法的優缺點<span class="en">Image Comparison Methods</span></h2>
 <p class="s-thesis">越往下，越從<b>「像不像」</b>走向<b>「尺寸對不對」</b>。沒有一種全包：外觀方法不用標註，但看不準尺寸；幾何方法量得準，但要有 GT。</p></header>
@@ -1665,7 +1683,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>【備查】備用頁：被問到「為什麼用 DINO、不直接相減？」時翻到這裡。</p><p>和原圖比較，大致有四類方法，表格由上往下，從「像不像」走到「尺寸對不對」。</p><p>第一類是像素。直接相減最簡單，還能看出錯在哪；但是整張圖平移幾個像素，分數就會很差。SSIM 比較接近人眼，但對平移和旋轉一樣敏感。</p><p>第二類是特徵。LPIPS 接近人的判斷，但偏重顏色和紋理。CLIP 看語意，問題是兩張明顯不同的圖，相似度也可能超過 0.95。DINO 比 CLIP 分得出視覺差異，所以 StarVector 和 CodingDINO 都選它。DreamSim 是把幾個模型合起來，再用人類的判斷微調。</p><p>第三類是請 VLM 當評審。它說得出哪裡錯，但是慢，而且第 2 頁看過，數層數、量尺寸正是它的弱點。</p><p>第四類是直接比幾何。IoU、邊界、CD 都能對應到規格，代價是要有 GT。</p><p>所以在我們的截面上，我會用幾何當主要的 reward，DINO 輔助看整體，差異圖留給人檢查。</p><p>【備查】標＊的是我們自己的判斷，沒有實測。CLIP 的 0.95 出自 Eyes Wide Shut：作者專門挑 CLIP 相似度高於 0.95、但 DINOv2 低於 0.6 的圖片對。Visual-ERM 也指出，粗略的特徵相似度抓不到細微差異，容易被 reward hacking。</p></aside>
 </section>
 
-<section class="slide" id="metrics" data-part="7" data-min="0" data-short="Backup：各階段的指標">
+<section class="slide" id="metrics" data-part="6" data-min="0" data-short="Backup：各階段的指標">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">各階段的指標：進步是哪一步帶來的？<span class="en">Metrics by Training Stage</span></h2>
 <p class="s-thesis">12 項主指標中，<b>8 項的進步主要來自 RL</b>（3D、SVG、動態），4 項主要來自 SFT（HTML、圖表）。SFT 會讓<b>成功率下降</b>，靠 RL 救回來。</p></header>
@@ -1691,11 +1709,28 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>【備查】備用頁：被問到「SFT 和 RL 各貢獻多少？」時翻到這裡。</p><p>這張表由左到右是四個階段：原始的 Qwen、加上 harness、再加 SFT、再加 RL。小字是和前一個階段的差，綠底是 SFT 和 RL 之中進步比較多的那一步。</p><p>12 項主指標裡，有 8 項主要是 RL 帶來的，包括 3D、SVG 和動態內容。3D 最明顯，SigLIP2 在 SFT 之後幾乎沒動，RL 才從 0.449 升到 0.887。</p><p>另外 4 項是 SFT 貢獻比較大，集中在 HTML 和圖表。</p><p>最值得看的是成功率：SVG 的渲染成功率，加上 harness 後有 0.988，SFT 之後掉到 0.488，RL 再救回 1.000。所以說 SFT 教模型怎麼做，RL 讓它做得像、做得穩。</p><p>【備查】「進步較多」是用表上的數值相減得到的，不是論文的說法。原始 Qwen 沒有用 harness，所以第一欄到第二欄的差是 harness 的影響。</p></aside>
 </section>
 
+<section class="slide" id="bench2d" data-part="6" data-min="0" data-short="Backup：2D Benchmark 指標" data-steps="1">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">2D 的 benchmark 指標各在量什麼？<span class="en">Benchmark Metrics · 2D</span></h2>
+<p class="s-thesis">Benchmark 是<b>訓練完才拿來考試</b>的指標，不參與更新。Reward 只看全圖外觀，這些指標另外看<b>局部結構、輪廓、DOM 與可編輯性</b>。</p></header>
+<div class="lab5"></div>
+<footer class="s-foot"><span class="src">指標定義 CodingDINO 附錄 A.1[^cda] · Tables 2、3、6[^cdt]；左側數值由頁面即時計算</span></footer>
+<aside class="nt"><p>【備查】備用頁：被問到「這些指標各在量什麼？」時翻到這裡。</p><p>右邊這些指標，各看不同的東西。左邊可以實際試。</p><p>【操作】點「右移 3 px」，再點「全部改成 path」</p><p>右移 3 個像素，肉眼幾乎看不出來，但 SSIM 和 Edge F1 明顯下降。再看「全部改成 path」：畫面完全一樣，影像指標都滿分，可是 Clean 變成零，因為已經沒有可以編輯的圖形了。</p><p>【備查】左側數值由頁面即時計算，SSIM 是 8 × 8 視窗的簡化版。</p></aside>
+</section>
+<section class="slide" id="bench3d" data-part="6" data-min="0" data-short="Backup：3D Benchmark 指標" data-steps="1">
+<header class="s-head"><div class="s-eyebrow"></div>
+<h2 class="s-title">3D 的 benchmark 指標各在量什麼？<span class="en">Benchmark Metrics · 3D</span></h2>
+<p class="s-thesis">Benchmark 直接量<b>點雲、表面距離與拓樸</b>；reward 只從 2D 渲染圖計算。外觀一致，不保證幾何正確。</p></header>
+<div class="lab5"></div>
+<footer class="s-foot"><span class="src">指標定義 CodingDINO 附錄 A.1[^cda] · Tables 1、4、5[^cdt]；左側數值由頁面即時計算</span></footer>
+<aside class="nt"><p>【備查】備用頁：被問到 3D 指標時翻到這裡。</p><p>Benchmark 會直接量 3D，不像 reward 只看渲染圖。</p><p>【操作】點「手把沒接上」</p><p>看這個馬克杯：手把和杯身差一點點沒接上，外觀幾乎一樣，但拓樸已經錯了，Betti 誤差是 1.0。</p></aside>
+</section>
+
 
 </div></div>
 <div id="help">←/→ 翻頁 · O 總覽 · N 講稿 · P 講者視窗 · F 全螢幕</div>
 <div id="learn"><button type="button" id="b-narr" aria-pressed="false">旁白</button></div>
-<div id="hud"><button type="button" id="h-prev" aria-label="上一步">◀</button><span id="h-num">1 / 24</span><button type="button" id="h-next" aria-label="下一步">▶</button><button type="button" id="h-talk">講稿</button><button type="button" id="h-pres">講者視窗</button><button type="button" id="h-ov">總覽</button></div>
+<div id="hud"><button type="button" id="h-prev" aria-label="上一步">◀</button><span id="h-num">1 / 25</span><button type="button" id="h-next" aria-label="下一步">▶</button><button type="button" id="h-talk">講稿</button><button type="button" id="h-pres">講者視窗</button><button type="button" id="h-ov">總覽</button></div>
 <div id="progress"></div>
 <aside id="notes" hidden aria-live="polite"></aside>
 <div id="overview" hidden></div>
@@ -1706,8 +1741,8 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 /* ===== 簡報引擎：版面與操作仿照 Knowledge_Inheritance_Framework 的 deck engine ===== */
 const W=1600,H=900;
 const $=id=>document.getElementById(id);
-const PARTS=['開場','第一部分 · 影像理解的痛點','第二部分 · Image as Code 的四種能力','第三部分 · Without training','第四部分 · CodingDINO','第五部分 · Post-training 細節','第六部分 · Takeaway ＆ Future','Backup · 備用頁'];
-const CH=[[1,'痛點'],[2,'四種能力'],[3,'免訓練'],[4,'CodingDINO'],[5,'Post-training'],[6,'總結']];
+const PARTS=['開場','第一部分 · 影像理解的痛點','第二部分 · Image as Code 的四種能力','第三部分 · CodingDINO','第四部分 · Post-training 細節','第五部分 · Takeaway ＆ Future','Backup · 備用頁'];
+const CH=[[1,'痛點'],[2,'四種能力'],[3,'CodingDINO'],[4,'Post-training'],[5,'總結']];
 const ax=id=>`<a href="https://arxiv.org/abs/${id}">arXiv:${id}</a>`;
 const CD='Yu et al. Learning to Represent What We See as Code with Agentic Reinforcement Learning（CodingDINO）. '+ax('2611.40817')+', 2026. ';
 const SRC={
@@ -1821,7 +1856,7 @@ function renderNotes(){
   const s=S[cur];notesEl.classList.toggle('narr',notesMode==='narr');
   $('b-narr').setAttribute('aria-pressed',String(notesMode==='narr'));
   if(notesMode==='narr'){
-    const ps=paras(s).filter(p=>!/^【(提示|可略|操作|備查|Q&(amp;)?A)】/.test(p));
+    const ps=paras(s).filter(p=>!/^(<span class="ntr"|【(提示|可略|操作|備查|Q&(amp;)?A)】)/.test(p));
     notesEl.innerHTML=`<div class="nh"><span>旁白 · ${short(s)}</span><span>再按一次「旁白」收起</span></div>`+(ps.length?ps.map(p=>`<p>${p}</p>`).join(''):'<p>（這一頁沒有旁白）</p>');return;
   }
   const el=startTime?(Date.now()-startTime)/60000:0;
@@ -2566,27 +2601,18 @@ const pageNo=id=>S.findIndex(s=>s.id===id)+1;
 /* ---------- 4-1 名字 ---------- */
 SAFE('name',()=>{
   const svg=$('nm-svg'),P='nm';
-  function draw(m){
+  {
     let s=defs(P);
-    if(m==='dino'){
-      s+=fnode('',20,160,130,80,[['一張圖','t-b']],'data');
-      s+=fnode('',200,60,160,76,[['裁切 A','t-b'],['大範圍','t-s']],'data')+fnode('',200,264,160,76,[['裁切 B','t-b'],['局部＋色彩擾動','t-s']],'data');
-      s+=fnode('',420,60,190,76,[['學生 encoder','t-b'],['被訓練','t-s']],'train')+fnode('',420,264,190,76,[['老師 encoder','t-b'],['學生的移動平均','t-s']],'frozen');
-      s+=fnode('',670,160,170,80,[['兩邊特徵一致','t-b'],['self-distillation','t-s mono']],'model');
-      s+=fedge(P,'','M150 185C175 170 175 110 198 100')+fedge(P,'','M150 215C175 230 175 290 198 300')+fedge(P,'','M360 98H418')+fedge(P,'','M360 302H418')+fedge(P,'','M610 98C650 98 650 160 690 165')+fedge(P,'','M610 302C650 302 650 240 690 235');
-      s+=fedge(P,'','M700 160C690 20 560 20 520 58','warm dash')+lab(610,30,'梯度更新學生','c');
-      s+=`<text x="430" y="388" text-anchor="middle" class="t-s">產出：特徵向量，給下游任務用</text>`;
-    }else{
+    {
       s+=fnode('',20,40,140,70,[['目標影像','t-b']],'data');
       s+=fnode('',20,240,190,96,[['多模態模型','t-b'],['寫程式（被訓練）','t-s']],'train');
       s+=fnode('',260,250,150,76,[['程式','t-b'],['SVG・Three.js…','t-s']],'data')+fnode('',460,250,160,76,[['執行・渲染','t-b'],['畫出的影像','t-s']],'data');
-      s+=fnode('',460,34,200,82,[['DINOv2・DINOv3','t-b'],['凍結，只負責打分','t-s']],'frozen')+fnode('',700,140,140,84,[['reward','t-b mono'],['像不像','t-s']],'model');
+      s+=fnode('',460,34,200,82,[['相似度評分','t-b'],['凍結，只負責打分','t-s']],'frozen')+fnode('',700,140,140,84,[['reward','t-b mono'],['像不像','t-s']],'model');
       s+=fedge(P,'','M90 110V238')+fedge(P,'','M210 288H258')+fedge(P,'','M410 288H458')+fedge(P,'','M160 75H458')+fedge(P,'','M540 250V118')+fedge(P,'','M660 80C700 80 730 100 755 138');
       s+=fedge(P,'','M770 224C770 390 160 390 120 338','warm dash')+lab(450,382,'reward 用來更新寫程式的模型','c');
     }
-    svg.innerHTML=s;$('nm-btn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+    svg.innerHTML=s;
   }
-  $('nm-btn').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)draw(b.dataset.m)});draw('cd');
 });
 
 /* ---------- 4-1 補充：CodingDINO 與老師、未訓練基底的生成對比（論文附錄 Fig. 6–8 逐格裁切） ---------- */
@@ -2809,7 +2835,7 @@ SAFE('takeaway',()=>{
   const K=[
     ['把影像寫成程式，「理解」就變成可以執行、比對、編輯的東西。這是現在大模型的趨勢。','畫回去就能對答案、一份程式導出所有標註、改一行就換畫面。論文 Tables 1–6 裡，GPT、Claude、Gemini、Kimi、Qwen 等前沿模型都有成績。',['verify','labels','space','edit']],
     ['把影像本身當答案卷，小模型也能學會把圖片寫成程式（CodingDINO）。','Reward 只拿渲染結果和原圖比，不需人工標註。SFT → SFT＋RL：VFIG-Bench 渲染成功率 0.488 → 1.000，3D 外觀 SigLIP2 0.449 → 0.887。27B 的 CodingDINO 在 12 項主指標中有 10 項第一。',['name','harness','reward','reward3d']],
-    ['生成圖片大家都會，關鍵在兩件事：訓練時 reward 獎勵什麼，訓練後 benchmark 量什麼。','RL 使 SSIM 由 0.860 升至 0.919，但 reward 未直接涵蓋的 TreeBLEU（0.370 → 0.353）、Clean（0.718 → 0.701）小幅下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
+    ['生成圖片大家都會，關鍵在兩件事：訓練時 reward 獎勵什麼，訓練後 benchmark 量什麼。','同一個 RL 後的模型，邊看邊改使 SSIM 由 0.838 升至 0.919，reward 沒量的 TreeBLEU（0.437 → 0.353）、Clean（0.790 → 0.701）卻下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
     ['生成出來的東西，如何符合物理規則，值得研究。','',[]]];
   $('tk').innerHTML=K.map(([t,ev,pg],i)=>`<div class="tkc" role="button" tabindex="0" aria-expanded="false" data-i="${i}"><span class="n">${'①②③④'[i]}</span><h3>${t}</h3>${ic[i]}${ev?`<div class="ev"><b>依據</b><span>${ev}</span><div class="pg">${pg.map(id=>`<span data-goid="${id}" role="link" tabindex="0" title="${esc(short(S[pageNo(id)-1]))}">第 ${pageNo(id)} 頁</span>`).join('')}</div></div>`:''}</div>`).join('');
   const tog=c=>{const o=!c.classList.contains('on');c.classList.toggle('on',o);c.setAttribute('aria-expanded',String(o))};
@@ -2873,14 +2899,16 @@ SAFE('tem',()=>{
 
 /* Post-training lab. One reference, deterministic programs and cached TEM frames. */
 SAFE('TEM lab',()=>{
- const ids=['ptmap','sft','reward','grpo','hack','reward3d'], GT=NS_TRUE;
+ const ids=['ptmap','sft','reward','grpo','hack','reward3d','bench2d','bench3d'], GT=NS_TRUE;
  const steps=[
  ['流程總覽','SFT 階段','Rollout 取樣','Reward','GRPO 更新'],
  ['初稿','渲染比對','修正結構','修正尺寸','篩選與 loss mask'],
- ['有效性檢查','Reward：外觀相似度','Benchmark：2D 指標','結果：RL 前後'],
+ ['有效性檢查','Reward：外觀相似度','結果：RL 前後'],
  ['取樣 8 條 rollout','評分 R','Advantage 與更新方向','更換 reward'],
- ['看外觀','量厚度','量整體結構'],
- ['Reward：深度一致性','Reward：三項平均','Benchmark：3D 與動態','結果：RL 前後']
+ ['Challenges 總覽','示範 ①：看外觀','示範 ①：量厚度','示範 ①：量整體結構'],
+ ['Reward：深度一致性','Reward：三項平均','結果：RL 前後'],
+ ['Benchmark：2D 指標'],
+ ['Benchmark：3D 與動態']
  ];
  // Toy scores are shown to two decimals: the 4×4 grey grid is a simple proxy, not DINO.
  const fmt=x=>x.toFixed(2), pad=n=>String(n).padStart(2,'0');
@@ -3065,7 +3093,7 @@ SAFE('TEM lab',()=>{
        <div class="road-loop"><svg viewBox="0 0 900 45" aria-hidden="true"><path d="M795 0V25H191V4M182 14L191 4L200 14"/></svg><b>更新 πθ，重新取樣</b></div>
      </div>
      <div class="road-end">${arr}</div>
-     ${link(5,'hack','Limits','Reward 高，CD 準嗎？','局部尺寸 vs. 全局結構',image(model(mid),false,true,1))}
+     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','尺寸、標註、影像、保密',image(model(mid),false,true,1))}
    </div>`, info[k]];
  }
  const modelOrNull=a=>a?model(a):null;
@@ -3217,14 +3245,15 @@ SAFE('TEM lab',()=>{
  }
 
  /* ---- before/after bars from the paper tables ---- */
- function bars(title,sub,la,lb,rows){
-   return `<div class="b-box"><h3>${title} <small>${sub}</small></h3><div class="b-key"><i></i>${la}<i class="n"></i>${lb}</div>${rows.map(([n,d,a,b,up])=>{
-     const x=Math.max(+a,+b),rel=(+b-+a)/+a,r=rel*(up?1:-1),pct=(rel>0?'+':'−')+Math.abs(rel*100).toFixed(rel>=1?0:1)+'%',flat=Math.abs(+b-+a)<.004,cls=flat?'flat':r>0?'good':'bad';
-     return `<div class="b-row ${cls}"><span><b>${n} ${up?'↑':'↓'}</b><small>${d}</small></span><span class="b-bars"><i style="width:${+a/x*100}%"></i><i class="n" style="width:${+b/x*100}%"></i></span><span class="b-num">${a} → <b>${b}</b></span><em>${flat?'≈ 持平':(r>0?'✓ ':'✗ ')+pct}</em></div>`}).join('')}</div>`;
+ // Three stages per metric: untrained base, after SFT, after SFT + RL. The percentage compares RL with SFT.
+ function bars(title,sub,rows){
+   return `<div class="b-box"><h3>${title} <small>${sub}</small></h3><div class="b-key"><i class="z"></i>未 SFT（Qwen3.8-27B）<i class="m"></i>SFT<i class="n"></i>SFT＋RL（CodingDINO）<span>百分比＝RL 相對 SFT</span></div>${rows.map(([n,d,z,a,b,up])=>{
+     const x=Math.max(+z,+a,+b),rel=(+b-+a)/+a,r=rel*(up?1:-1),pct=(rel>0?'+':'−')+Math.abs(rel*100).toFixed(rel>=1?0:1)+'%',cls=r>0?'good':'bad';
+     return `<div class="b-row ${cls}"><span><b>${n} ${up?'↑':'↓'}</b><small>${d}</small></span><span class="b-bars"><i class="z" style="width:${+z/x*100}%"></i><i class="m" style="width:${+a/x*100}%"></i><i class="n" style="width:${+b/x*100}%"></i></span><span class="b-num">${z} → ${a} → <b>${b}</b></span><em>${(r>0?'✓ ':'✗ ')+pct}</em></div>`}).join('')}</div>`;
  }
- const result2D=()=>[`<div class="b-grid one">${bars('RL 增益：SFT → SFT＋RL','Tables 2、3、6','CodingDINO-SFT','CodingDINO（SFT＋RL）',[
-    ['SSIM','SVG 局部結構','0.860','0.919',1],['Edge F1','圖表輪廓','0.403','0.510',1],['VisualScore','HTML 版面與內容','0.868','0.922',1],['TreeBLEU','HTML 標籤結構','0.370','0.353',1],['Clean','SVG 可編輯比例','0.718','0.701',1]])}</div>`,
-   'RL 提升外觀與輪廓指標，TreeBLEU 與 Clean 則小幅下降：reward 沒直接量的性質，不保證跟著變好。'];
+ const result2D=()=>[`<div class="b-grid one">${bars('結果：未 SFT → SFT → SFT＋RL','Tables 2、3、6',[
+    ['SSIM','SVG 局部結構','0.777','0.860','0.919',1],['Edge F1','圖表輪廓','0.165','0.403','0.510',1],['VisualScore','HTML 版面與內容','0.768','0.868','0.922',1],['TreeBLEU','HTML 標籤結構','0.421','0.370','0.353',1],['Clean','SVG 可編輯比例','0.811','0.718','0.701',1]])}</div>`,
+   '外觀與輪廓一路變好。TreeBLEU 與 Clean 下降，論文沒有解釋；同一個模型一次寫完時是 0.437 和 0.790，邊看邊改後才變低，可能是用程式結構換取外觀（本報告推論）。'];
 
  /* ---- 3D: relative-depth agreement, Eq. (3), on a small synthetic depth map ---- */
  const DW=96,DH=60;
@@ -3282,16 +3311,16 @@ SAFE('TEM lab',()=>{
       ['影片<br>Code2Video','AF／MF ↑','對齊後的外觀相似／追蹤點的位移','外觀／運動']
      ])}</div>`,why];
  }
- const result3D=()=>[`<div class="b-grid one">${bars('RL 增益：SFT → SFT＋RL','Table 1','CodingDINO-SFT','CodingDINO（SFT＋RL）',[
-    ['SigLIP2','四視角外觀','0.449','0.887',1],['Uni3D I-3D','影像對點雲','0.146','0.323',1],['Chamfer','表面距離','0.273','0.021',0],['Betti（中位數）','拓樸，官方算法','1.000','0.971',0]])}</div>`,
-   '同樣是 reward 沒直接量的性質：Chamfer 跟著大幅變好，Betti 中位數卻幾乎不動（1.000 → 0.971）。'];
+ const result3D=()=>[`<div class="b-grid one">${bars('結果：未 SFT → SFT → SFT＋RL','Table 1',[
+    ['SigLIP2','四視角外觀','0.436','0.449','0.887',1],['Uni3D I-3D','影像對點雲','0.159','0.146','0.323',1],['Chamfer','表面距離','0.073','0.273','0.021',0],['Betti（中位數）','拓樸，官方算法','0.869','1.000','0.971',0]])}</div>`,
+   '3D 只做 SFT 幾乎沒有進步，外觀與表面都靠 RL 拉起來；但拓樸（Betti）仍不如未訓練的 0.869。'];
  // Every step states which of the two quantities is on screen.
  function framed([view,note]){
-   const on=k<2?0:1,cell=(i,t,d)=>`<div class="${on===i?'on':''}"><b>${t}</b><span>${d}</span>${on===i?'<em>本步驟</em>':''}</div>`;
+   const on=page>5||k>1?1:0,cell=(i,t,d)=>`<div class="${on===i?'on':''}"><b>${t}</b><span>${d}</span>${on===i?'<em>本步驟</em>':''}</div>`;
    return [`<div class="ev-wrap"><div class="ev-bar">${cell(0,'Training reward','RL 階段由 GRPO 最大化，直接影響權重更新')}${cell(1,'Benchmark evaluation','訓練後以官方指標評測，不參與權重更新')}</div>${view}</div>`,note];
  }
- function rewardView(){return framed([rewardIntro,scoreView,exam2D,result2D][k]())}
- function reward3View(){return framed([depthView,scoreView,exam3D,result3D][k]())}
+ function rewardView(){return framed([rewardIntro,scoreView,result2D][k]())}
+ function reward3View(){return framed([depthView,scoreView,result3D][k]())}
  function paintReward(){
    host.querySelectorAll('[data-fig]').forEach(c=>c.getContext('2d').drawImage(figureCanvas(+c.dataset.fig),0,0));
    const ds=host.querySelectorAll('[data-depth]');if(!ds.length)return;
@@ -3353,7 +3382,17 @@ SAFE('TEM lab',()=>{
  }
  // One table for the whole page: every step adds one measurement of the same three candidates.
  const variants=[mid,[2,55,170,74],[2,64,144,54]];
+ const challenges=[
+   ['看起來像，尺寸卻是錯的','外觀 reward 看整張圖，CD 差幾 px 可能看不出來','reward 加上 CD 和 mask IoU','下一步示範'],
+   ['標準答案不好拿','真實影像沒有程式參數可以當 GT，要靠人標 mask 或量測','先用程式生成的影像訓練，再用少量標註驗證',''],
+   ['真實 TEM 影像更難','雜訊、對比、樣品厚度都會變，不像論文評測用的圖','先比輪廓和尺寸，不直接比灰階',''],
+   ['資料不能外傳','製程影像不能送到外部模型的 API','在公司內部署 27B 等級的開源模型','']];
  function limitsView(){
+   if(k===0)return [`<div class="is-grid">${challenges.map(([t,p,d,go],i)=>`<${go?'button data-act="step1"':'div'} class="is-card${go?' hot':''}"><b class="is-n">${'①②③④'[i]}</b><h3>${t}</h3><p>${p}</p><p class="is-do"><b>可能的方向</b>${d}</p>${go?`<em>${go} →</em>`:''}</${go?'button':'div'}>`).join('')}</div>`,
+     '這四點是我們的推測，還沒有實驗驗證。第 ① 點可以直接示範：同樣三個候選，換一種量法，最佳答案就不同。'];
+   return limitsTable(k-1);
+ }
+ function limitsTable(k){
    const C=variants.map(model),all=[GT,...C],T=p=>p.stacks[1][1].h;
    const ruler=(p,gt)=>{
      const a=NSX.geometry(p)[1][1],x=a.x+a.w/2+22,y=a.y-a.h/2,c=gt?NS_GT:'#9cc0ff';
@@ -3366,9 +3405,9 @@ SAFE('TEM lab',()=>{
      <div class="m-cell">${gt}</div>${cells.map(([v,d],i)=>`<div class="m-cell${i===best?' best':''}"><b>${v}</b><span>${i===best?'✓ 最佳':d}</span></div>`).join('')}</div>`;
    const gap=p=>p.gap===GT.gap?'間距正確':`間距少 ${GT.gap-p.gap} px`;
    return [`<div class="m-table"><div class="m-row pics"><div class="m-name"><b>${['整張圖','放大右上層','疊上 GT 輪廓'][k]}</b><span>${['三個候選看起來都對','直線標示厚度（px）','黃虛線＝GT，藍＝候選'][k]}</span></div>${pics}</div>
-     ${row(0,'① 外觀像不像？','全域灰階相似度 ↑','參考',C.map(p=>[fmt(score(p)),'分不出差別']),-1)}
-     ${row(1,'② 厚度對不對？','右上層厚度誤差（CD）↓',T(GT)+' px',C.map((p,i)=>[err[i]+' px',`實際 ${T(p)} px`]),bestT)}
-     ${row(2,'③ 整體結構對不對？','全部片層的 mask IoU ↑','間距 '+GT.gap+' px',C.map((p,i)=>[iou[i].toFixed(2),gap(p)]),bestI)}</div>`,
+     ${row(0,'外觀像不像？','全域灰階相似度 ↑','參考',C.map(p=>[fmt(score(p)),'分不出差別']),-1)}
+     ${row(1,'厚度對不對？','右上層厚度誤差（CD）↓',T(GT)+' px',C.map((p,i)=>[err[i]+' px',`實際 ${T(p)} px`]),bestT)}
+     ${row(2,'整體結構對不對？','全部片層的 mask IoU ↑','間距 '+GT.gap+' px',C.map((p,i)=>[iou[i].toFixed(2),gap(p)]),bestI)}</div>`,
      ['三個候選的外觀分數都是 1.00。如果 reward 只看外觀，它們一樣好。',
       `量右上層厚度，差別就出現了：${'ABC'[bestT]} 完全正確，A 少 ${err[0]} px，C 少 ${err[2]} px。`,
       `量整體結構，最佳的換成 ${'ABC'[bestI]}：B 厚度正確，但${gap(C[1])}。每一項都只看到一部分，reward 要同時看尺寸與結構。`][k]];
@@ -3376,9 +3415,9 @@ SAFE('TEM lab',()=>{
 
  function draw(){
    pictures=[];
-   const [view,note]=[mapView,sftView,rewardView,selected<0?groupView:filmView,limitsView,reward3View][page]();
+   const [view,note]=[mapView,sftView,rewardView,selected<0?groupView:filmView,limitsView,reward3View,()=>framed(exam2D()),()=>framed(exam3D())][page]();
    const work=host.querySelector('.l-work');
-     work.className='l-work '+(page===2||page===5||page===4||page===0?'lecture':page===3&&selected<0?(k===0?'group':k===3?'group wide':'group bars'):'compare');
+     work.className='l-work '+(page===2||page>=4||page===0?'lecture':page===3&&selected<0?(k===0?'group':k===3?'group wide':'group bars'):'compare');
      work.innerHTML=view+(note?`<div class="l-note" aria-live="polite"><b>${labels[k]}</b>${note}</div>`:'');
    paint();paintReward();
    const foot=host.querySelector('.l-player');

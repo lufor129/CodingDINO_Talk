@@ -27,27 +27,18 @@ const pageNo=id=>S.findIndex(s=>s.id===id)+1;
 /* ---------- 4-1 名字 ---------- */
 SAFE('name',()=>{
   const svg=$('nm-svg'),P='nm';
-  function draw(m){
+  {
     let s=defs(P);
-    if(m==='dino'){
-      s+=fnode('',20,160,130,80,[['一張圖','t-b']],'data');
-      s+=fnode('',200,60,160,76,[['裁切 A','t-b'],['大範圍','t-s']],'data')+fnode('',200,264,160,76,[['裁切 B','t-b'],['局部＋色彩擾動','t-s']],'data');
-      s+=fnode('',420,60,190,76,[['學生 encoder','t-b'],['被訓練','t-s']],'train')+fnode('',420,264,190,76,[['老師 encoder','t-b'],['學生的移動平均','t-s']],'frozen');
-      s+=fnode('',670,160,170,80,[['兩邊特徵一致','t-b'],['self-distillation','t-s mono']],'model');
-      s+=fedge(P,'','M150 185C175 170 175 110 198 100')+fedge(P,'','M150 215C175 230 175 290 198 300')+fedge(P,'','M360 98H418')+fedge(P,'','M360 302H418')+fedge(P,'','M610 98C650 98 650 160 690 165')+fedge(P,'','M610 302C650 302 650 240 690 235');
-      s+=fedge(P,'','M700 160C690 20 560 20 520 58','warm dash')+lab(610,30,'梯度更新學生','c');
-      s+=`<text x="430" y="388" text-anchor="middle" class="t-s">產出：特徵向量，給下游任務用</text>`;
-    }else{
+    {
       s+=fnode('',20,40,140,70,[['目標影像','t-b']],'data');
       s+=fnode('',20,240,190,96,[['多模態模型','t-b'],['寫程式（被訓練）','t-s']],'train');
       s+=fnode('',260,250,150,76,[['程式','t-b'],['SVG・Three.js…','t-s']],'data')+fnode('',460,250,160,76,[['執行・渲染','t-b'],['畫出的影像','t-s']],'data');
-      s+=fnode('',460,34,200,82,[['DINOv2・DINOv3','t-b'],['凍結，只負責打分','t-s']],'frozen')+fnode('',700,140,140,84,[['reward','t-b mono'],['像不像','t-s']],'model');
+      s+=fnode('',460,34,200,82,[['相似度評分','t-b'],['凍結，只負責打分','t-s']],'frozen')+fnode('',700,140,140,84,[['reward','t-b mono'],['像不像','t-s']],'model');
       s+=fedge(P,'','M90 110V238')+fedge(P,'','M210 288H258')+fedge(P,'','M410 288H458')+fedge(P,'','M160 75H458')+fedge(P,'','M540 250V118')+fedge(P,'','M660 80C700 80 730 100 755 138');
       s+=fedge(P,'','M770 224C770 390 160 390 120 338','warm dash')+lab(450,382,'reward 用來更新寫程式的模型','c');
     }
-    svg.innerHTML=s;$('nm-btn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+    svg.innerHTML=s;
   }
-  $('nm-btn').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)draw(b.dataset.m)});draw('cd');
 });
 
 /* ---------- 4-1 補充：CodingDINO 與老師、未訓練基底的生成對比（論文附錄 Fig. 6–8 逐格裁切） ---------- */
@@ -270,7 +261,7 @@ SAFE('takeaway',()=>{
   const K=[
     ['把影像寫成程式，「理解」就變成可以執行、比對、編輯的東西。這是現在大模型的趨勢。','畫回去就能對答案、一份程式導出所有標註、改一行就換畫面。論文 Tables 1–6 裡，GPT、Claude、Gemini、Kimi、Qwen 等前沿模型都有成績。',['verify','labels','space','edit']],
     ['把影像本身當答案卷，小模型也能學會把圖片寫成程式（CodingDINO）。','Reward 只拿渲染結果和原圖比，不需人工標註。SFT → SFT＋RL：VFIG-Bench 渲染成功率 0.488 → 1.000，3D 外觀 SigLIP2 0.449 → 0.887。27B 的 CodingDINO 在 12 項主指標中有 10 項第一。',['name','harness','reward','reward3d']],
-    ['生成圖片大家都會，關鍵在兩件事：訓練時 reward 獎勵什麼，訓練後 benchmark 量什麼。','RL 使 SSIM 由 0.860 升至 0.919，但 reward 未直接涵蓋的 TreeBLEU（0.370 → 0.353）、Clean（0.718 → 0.701）小幅下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
+    ['生成圖片大家都會，關鍵在兩件事：訓練時 reward 獎勵什麼，訓練後 benchmark 量什麼。','同一個 RL 後的模型，邊看邊改使 SSIM 由 0.838 升至 0.919，reward 沒量的 TreeBLEU（0.437 → 0.353）、Clean（0.790 → 0.701）卻下降。截面任務亦然：三個候選的外觀分數幾乎相同，右上層厚度卻差到 20 px。',['tem','reward','reward3d','hack']],
     ['生成出來的東西，如何符合物理規則，值得研究。','',[]]];
   $('tk').innerHTML=K.map(([t,ev,pg],i)=>`<div class="tkc" role="button" tabindex="0" aria-expanded="false" data-i="${i}"><span class="n">${'①②③④'[i]}</span><h3>${t}</h3>${ic[i]}${ev?`<div class="ev"><b>依據</b><span>${ev}</span><div class="pg">${pg.map(id=>`<span data-goid="${id}" role="link" tabindex="0" title="${esc(short(S[pageNo(id)-1]))}">第 ${pageNo(id)} 頁</span>`).join('')}</div></div>`:''}</div>`).join('');
   const tog=c=>{const o=!c.classList.contains('on');c.classList.toggle('on',o);c.setAttribute('aria-expanded',String(o))};

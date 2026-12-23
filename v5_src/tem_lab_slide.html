@@ -1,13 +1,19 @@
 <section class="slide" id="proclab" data-part="2" data-min="2" data-short="Process Lab · 改一道製程">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title"><span class="ptag">痛點 ④</span>Process Lab：改一道製程，截面跟著變<span class="newtag">LIVE</span></h2>
-<p class="s-thesis">上一頁改的是紙箱；換成我們的截面。結構寫成程式後，<b>沉積 10 px 的 SiO₂</b> 就是一行指令：套用後切到<b>比較</b>，紅線是原本的輪廓。</p></header>
-<div style="position:relative;flex:1;min-height:0;border:1px solid var(--line);background:white;overflow:hidden">
+<p class="s-thesis">上一頁改的是紙箱；換成我們的截面。左邊的 <b>TEM 影像</b>寫成程式後，<b>沉積 10 px 的 SiO₂</b> 就是一行指令；切到<b>比較</b>，紅線是原本的輪廓。</p></header>
+<div class="pl-wrap">
+<div class="pl-src">
+  <figure><figcaption><b>原始 TEM 影像</b></figcaption><img src="img/tem_source.jpg" width="750" height="366" alt="原始 TEM 截面影像：八組堆疊，每組三層橫片"></figure>
+  <i>↓</i><div><b>描出輪廓，寫成程式</b><span>8 組堆疊，每組 3 層橫片</span></div>
+  <i>↓</i><div><b>沿縱深拉伸成 3D</b><span>右邊的模型就是從這張圖來的</span></div>
+</div>
+<div style="position:relative;min-width:0;border:1px solid var(--line);background:white;overflow:hidden">
 <iframe id="process-lab" title="Process Lab 截面幾何與材料製程模擬器" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
 <div id="process-static" hidden style="position:absolute;inset:0;background:white;text-align:center">
 <p style="margin:4px 0">此瀏覽器無法啟動 WebGL 2，以下為靜態預覽。<button type="button" class="btn" id="process-retry">重新載入</button></p>
 <img alt="Process Lab 立體陣列與製程參數預覽" style="max-width:100%;height:calc(100% - 55px);object-fit:contain">
-</div></div>
+</div></div></div>
 <footer class="s-foot"><span class="src">Process Lab · 等截面延伸，尺寸以影像 px 表示。只計算幾何形狀，未校準材料、製程速率或電性；顏色只區分材料。</span></footer>
 <aside class="nt"><p>上一頁改一行，紙箱加寬；這一頁把同樣的事放到我們的截面上：結構寫成程式，製程就是對程式的一步操作。這是痛點④「改不動」在我們資料上的樣子。</p><p>先用 8 × 3 陣列，拖曳看縱深，切正面看橫片。保留預設的 SiO₂ 和 10 px，按「套用步驟」，再切「比較」看紅線與新增材料。把製程改成表面蝕刻，選同一材料，試著蝕刻 5 px，觀察右側步驟記錄和截面面積變化。可以試「復原上一步」；重設或切換模型會清除步驟。</p><p>改得動之後，還要知道改得對不對。下一頁用同一張截面做驗收。</p></aside>
 </section>
@@ -20,7 +26,7 @@
     <div class="fig-title"><span>調截面程式的參數（起點＝第 2 頁 VLM 的回答：三層、每層一樣大）</span><button type="button" class="btn primary" id="tm-go">照著誤差自動修正</button></div>
     <div class="row2" style="gap:10px">
       <figure><div id="tm-t"></div><figcaption><b style="color:#9a7400">GT</b>：目標影像＋GT mask（黃）</figcaption></figure>
-      <figure><div id="tm-c"></div><figcaption>程式渲染：藍＝程式的 mask，黃虛線＝GT</figcaption></figure>
+      <figure><div id="tm-c"></div><figcaption><b class="by">GPT 6.3 Astra 用 HTML Canvas＋JavaScript 寫 code 產生</b></figcaption></figure>
     </div>
     <div class="temrow">
       <pre class="code" id="tm-code" style="font-size:13.5px"></pre>
@@ -47,7 +53,7 @@
       <button type="button" data-goid="labels"><b>② 導出標註</b><span>程式直接給出各層 mask</span></button>
       <button type="button" data-goid="space"><b>③ 寫成數字</b><span>層數、厚度、間距直接讀</span></button>
       <button type="button" data-goid="edit"><b>④ 改一行</b><span>改 count 或 gap，整張重畫</span></button></div>
-    <div class="card alt" style="margin-top:auto"><h4>還差一步</h4><p>這裡的程式是我們先寫好的。真正要的是：<b>給一張圖，模型自己寫出程式</b>。接下來看兩條路：不訓練，和訓練。</p></div>
+    <div class="card alt" style="margin-top:auto"><h4>還差一步</h4><p>這裡的程式是請 GPT 6.3 Astra 寫的。下一個問題：<b>小模型也能學會看圖寫程式嗎</b>？接下來看 CodingDINO 怎麼訓練。</p></div>
   </div>
 </div>
 <footer class="s-foot"><span class="src">截面由程式生成，所以有標準答案；單位 px</span></footer>

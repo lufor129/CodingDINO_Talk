@@ -8,13 +8,12 @@
       <p class="sub">把影像寫成程式：驗得了、標得起、看得準、改得動</p>
       <p class="lede">VLM 能描述一張圖，卻沒辦法證明自己看對了。把影像寫成<b>可以執行的程式</b>，畫回去就能比對、改一行就能編輯；影像本身也能變成<b>訓練回饋</b>。</p>
     </div>
-    <ol class="agenda" aria-label="六個部分">
+    <ol class="agenda" aria-label="五個部分">
       <li><button type="button" data-goid="ask"><span>①</span>Image Understanding 的痛點</button></li>
-      <li><button type="button" data-goid="name"><span>④</span>Training：CodingDINO</button></li>
+      <li><button type="button" data-goid="ptmap"><span>④</span>Post-training 細節</button></li>
       <li><button type="button" data-goid="gallery"><span>②</span>Image as Code 的四種能力</button></li>
-      <li><button type="button" data-goid="ptmap"><span>⑤</span>Post-training 細節</button></li>
-      <li><button type="button" data-goid="handoff"><span>③</span>Without training</button></li>
-      <li><button type="button" data-goid="takeaway"><span>⑥</span>Takeaway ＆ Future</button></li>
+      <li><button type="button" data-goid="takeaway"><span>⑤</span>Takeaway ＆ Future</button></li>
+      <li><button type="button" data-goid="name"><span>③</span>CodingDINO</button></li>
     </ol>
     <div class="meta">2026-12 · 主要文獻：CodingDINO（arXiv:2611.40817）<br>←/→ 翻頁 · O 總覽 · N 講稿 · P 講者視窗 · F 全螢幕 · 每頁的圖都可以操作</div>
   </div>
@@ -146,7 +145,7 @@
     <div class="fact" style="margin-top:auto"><div class="v" id="vf-best">—</div><div class="d">自動試完的最小誤差：試到原位就歸零</div></div>
   </div>
 </div>
-<footer class="s-foot"><span class="src">Three.js 即時渲染；分數為平均像素誤差，CodingDINO 的 reward 見第 17–18 頁</span></footer>
+<footer class="s-foot"><span class="src">Three.js 即時渲染；分數為平均像素誤差，CodingDINO 的 reward 見第 {{reward}}–{{reward3d}} 頁</span></footer>
 <aside class="nt"><p>左邊是原圖，中間是程式畫出來的，右邊是兩張的差。拖滑桿，筆記本的舊位置和新位置都會亮起來，連影子都跟著變。</p><p>按「自動試 11 個位置」：逐一執行、算誤差，挑最小的。回到原位，誤差歸零。</p><p>重點：我們沒有標準答案程式，只有原圖，但已經能判斷哪一份程式比較好。限制是：這只是在搜尋這一張圖的參數，下一張圖要從頭再來。怎麼把經驗留下來，是 Part 5 的事。</p></aside>
 </section>
 

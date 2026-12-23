@@ -1,13 +1,15 @@
 /* Post-training lab. One reference, deterministic programs and cached TEM frames. */
 SAFE('TEM lab',()=>{
- const ids=['ptmap','sft','reward','grpo','hack','reward3d'], GT=NS_TRUE;
+ const ids=['ptmap','sft','reward','grpo','hack','reward3d','bench2d','bench3d'], GT=NS_TRUE;
  const steps=[
  ['流程總覽','SFT 階段','Rollout 取樣','Reward','GRPO 更新'],
  ['初稿','渲染比對','修正結構','修正尺寸','篩選與 loss mask'],
- ['有效性檢查','Reward：外觀相似度','Benchmark：2D 指標','結果：RL 前後'],
+ ['有效性檢查','Reward：外觀相似度','結果：RL 前後'],
  ['取樣 8 條 rollout','評分 R','Advantage 與更新方向','更換 reward'],
- ['看外觀','量厚度','量整體結構'],
- ['Reward：深度一致性','Reward：三項平均','Benchmark：3D 與動態','結果：RL 前後']
+ ['Challenges 總覽','示範 ①：看外觀','示範 ①：量厚度','示範 ①：量整體結構'],
+ ['Reward：深度一致性','Reward：三項平均','結果：RL 前後'],
+ ['Benchmark：2D 指標'],
+ ['Benchmark：3D 與動態']
  ];
  // Toy scores are shown to two decimals: the 4×4 grey grid is a simple proxy, not DINO.
  const fmt=x=>x.toFixed(2), pad=n=>String(n).padStart(2,'0');
@@ -192,7 +194,7 @@ SAFE('TEM lab',()=>{
        <div class="road-loop"><svg viewBox="0 0 900 45" aria-hidden="true"><path d="M795 0V25H191V4M182 14L191 4L200 14"/></svg><b>更新 πθ，重新取樣</b></div>
      </div>
      <div class="road-end">${arr}</div>
-     ${link(5,'hack','Limits','Reward 高，CD 準嗎？','局部尺寸 vs. 全局結構',image(model(mid),false,true,1))}
+     ${link(5,'hack','Challenges','用在公司內會遇到什麼？','尺寸、標註、影像、保密',image(model(mid),false,true,1))}
    </div>`, info[k]];
  }
  const modelOrNull=a=>a?model(a):null;
@@ -344,14 +346,15 @@ SAFE('TEM lab',()=>{
  }
 
  /* ---- before/after bars from the paper tables ---- */
- function bars(title,sub,la,lb,rows){
-   return `<div class="b-box"><h3>${title} <small>${sub}</small></h3><div class="b-key"><i></i>${la}<i class="n"></i>${lb}</div>${rows.map(([n,d,a,b,up])=>{
-     const x=Math.max(+a,+b),rel=(+b-+a)/+a,r=rel*(up?1:-1),pct=(rel>0?'+':'−')+Math.abs(rel*100).toFixed(rel>=1?0:1)+'%',flat=Math.abs(+b-+a)<.004,cls=flat?'flat':r>0?'good':'bad';
-     return `<div class="b-row ${cls}"><span><b>${n} ${up?'↑':'↓'}</b><small>${d}</small></span><span class="b-bars"><i style="width:${+a/x*100}%"></i><i class="n" style="width:${+b/x*100}%"></i></span><span class="b-num">${a} → <b>${b}</b></span><em>${flat?'≈ 持平':(r>0?'✓ ':'✗ ')+pct}</em></div>`}).join('')}</div>`;
+ // Three stages per metric: untrained base, after SFT, after SFT + RL. The percentage compares RL with SFT.
+ function bars(title,sub,rows){
+   return `<div class="b-box"><h3>${title} <small>${sub}</small></h3><div class="b-key"><i class="z"></i>未 SFT（Qwen3.8-27B）<i class="m"></i>SFT<i class="n"></i>SFT＋RL（CodingDINO）<span>百分比＝RL 相對 SFT</span></div>${rows.map(([n,d,z,a,b,up])=>{
+     const x=Math.max(+z,+a,+b),rel=(+b-+a)/+a,r=rel*(up?1:-1),pct=(rel>0?'+':'−')+Math.abs(rel*100).toFixed(rel>=1?0:1)+'%',cls=r>0?'good':'bad';
+     return `<div class="b-row ${cls}"><span><b>${n} ${up?'↑':'↓'}</b><small>${d}</small></span><span class="b-bars"><i class="z" style="width:${+z/x*100}%"></i><i class="m" style="width:${+a/x*100}%"></i><i class="n" style="width:${+b/x*100}%"></i></span><span class="b-num">${z} → ${a} → <b>${b}</b></span><em>${(r>0?'✓ ':'✗ ')+pct}</em></div>`}).join('')}</div>`;
  }
- const result2D=()=>[`<div class="b-grid one">${bars('RL 增益：SFT → SFT＋RL','Tables 2、3、6','CodingDINO-SFT','CodingDINO（SFT＋RL）',[
-    ['SSIM','SVG 局部結構','0.860','0.919',1],['Edge F1','圖表輪廓','0.403','0.510',1],['VisualScore','HTML 版面與內容','0.868','0.922',1],['TreeBLEU','HTML 標籤結構','0.370','0.353',1],['Clean','SVG 可編輯比例','0.718','0.701',1]])}</div>`,
-   'RL 提升外觀與輪廓指標，TreeBLEU 與 Clean 則小幅下降：reward 沒直接量的性質，不保證跟著變好。'];
+ const result2D=()=>[`<div class="b-grid one">${bars('結果：未 SFT → SFT → SFT＋RL','Tables 2、3、6',[
+    ['SSIM','SVG 局部結構','0.777','0.860','0.919',1],['Edge F1','圖表輪廓','0.165','0.403','0.510',1],['VisualScore','HTML 版面與內容','0.768','0.868','0.922',1],['TreeBLEU','HTML 標籤結構','0.421','0.370','0.353',1],['Clean','SVG 可編輯比例','0.811','0.718','0.701',1]])}</div>`,
+   '外觀與輪廓一路變好。TreeBLEU 與 Clean 下降，論文沒有解釋；同一個模型一次寫完時是 0.437 和 0.790，邊看邊改後才變低，可能是用程式結構換取外觀（本報告推論）。'];
 
  /* ---- 3D: relative-depth agreement, Eq. (3), on a small synthetic depth map ---- */
  const DW=96,DH=60;
@@ -409,16 +412,16 @@ SAFE('TEM lab',()=>{
       ['影片<br>Code2Video','AF／MF ↑','對齊後的外觀相似／追蹤點的位移','外觀／運動']
      ])}</div>`,why];
  }
- const result3D=()=>[`<div class="b-grid one">${bars('RL 增益：SFT → SFT＋RL','Table 1','CodingDINO-SFT','CodingDINO（SFT＋RL）',[
-    ['SigLIP2','四視角外觀','0.449','0.887',1],['Uni3D I-3D','影像對點雲','0.146','0.323',1],['Chamfer','表面距離','0.273','0.021',0],['Betti（中位數）','拓樸，官方算法','1.000','0.971',0]])}</div>`,
-   '同樣是 reward 沒直接量的性質：Chamfer 跟著大幅變好，Betti 中位數卻幾乎不動（1.000 → 0.971）。'];
+ const result3D=()=>[`<div class="b-grid one">${bars('結果：未 SFT → SFT → SFT＋RL','Table 1',[
+    ['SigLIP2','四視角外觀','0.436','0.449','0.887',1],['Uni3D I-3D','影像對點雲','0.159','0.146','0.323',1],['Chamfer','表面距離','0.073','0.273','0.021',0],['Betti（中位數）','拓樸，官方算法','0.869','1.000','0.971',0]])}</div>`,
+   '3D 只做 SFT 幾乎沒有進步，外觀與表面都靠 RL 拉起來；但拓樸（Betti）仍不如未訓練的 0.869。'];
  // Every step states which of the two quantities is on screen.
  function framed([view,note]){
-   const on=k<2?0:1,cell=(i,t,d)=>`<div class="${on===i?'on':''}"><b>${t}</b><span>${d}</span>${on===i?'<em>本步驟</em>':''}</div>`;
+   const on=page>5||k>1?1:0,cell=(i,t,d)=>`<div class="${on===i?'on':''}"><b>${t}</b><span>${d}</span>${on===i?'<em>本步驟</em>':''}</div>`;
    return [`<div class="ev-wrap"><div class="ev-bar">${cell(0,'Training reward','RL 階段由 GRPO 最大化，直接影響權重更新')}${cell(1,'Benchmark evaluation','訓練後以官方指標評測，不參與權重更新')}</div>${view}</div>`,note];
  }
- function rewardView(){return framed([rewardIntro,scoreView,exam2D,result2D][k]())}
- function reward3View(){return framed([depthView,scoreView,exam3D,result3D][k]())}
+ function rewardView(){return framed([rewardIntro,scoreView,result2D][k]())}
+ function reward3View(){return framed([depthView,scoreView,result3D][k]())}
  function paintReward(){
    host.querySelectorAll('[data-fig]').forEach(c=>c.getContext('2d').drawImage(figureCanvas(+c.dataset.fig),0,0));
    const ds=host.querySelectorAll('[data-depth]');if(!ds.length)return;
@@ -480,7 +483,17 @@ SAFE('TEM lab',()=>{
  }
  // One table for the whole page: every step adds one measurement of the same three candidates.
  const variants=[mid,[2,55,170,74],[2,64,144,54]];
+ const challenges=[
+   ['看起來像，尺寸卻是錯的','外觀 reward 看整張圖，CD 差幾 px 可能看不出來','reward 加上 CD 和 mask IoU','下一步示範'],
+   ['標準答案不好拿','真實影像沒有程式參數可以當 GT，要靠人標 mask 或量測','先用程式生成的影像訓練，再用少量標註驗證',''],
+   ['真實 TEM 影像更難','雜訊、對比、樣品厚度都會變，不像論文評測用的圖','先比輪廓和尺寸，不直接比灰階',''],
+   ['資料不能外傳','製程影像不能送到外部模型的 API','在公司內部署 27B 等級的開源模型','']];
  function limitsView(){
+   if(k===0)return [`<div class="is-grid">${challenges.map(([t,p,d,go],i)=>`<${go?'button data-act="step1"':'div'} class="is-card${go?' hot':''}"><b class="is-n">${'①②③④'[i]}</b><h3>${t}</h3><p>${p}</p><p class="is-do"><b>可能的方向</b>${d}</p>${go?`<em>${go} →</em>`:''}</${go?'button':'div'}>`).join('')}</div>`,
+     '這四點是我們的推測，還沒有實驗驗證。第 ① 點可以直接示範：同樣三個候選，換一種量法，最佳答案就不同。'];
+   return limitsTable(k-1);
+ }
+ function limitsTable(k){
    const C=variants.map(model),all=[GT,...C],T=p=>p.stacks[1][1].h;
    const ruler=(p,gt)=>{
      const a=NSX.geometry(p)[1][1],x=a.x+a.w/2+22,y=a.y-a.h/2,c=gt?NS_GT:'#9cc0ff';
@@ -493,9 +506,9 @@ SAFE('TEM lab',()=>{
      <div class="m-cell">${gt}</div>${cells.map(([v,d],i)=>`<div class="m-cell${i===best?' best':''}"><b>${v}</b><span>${i===best?'✓ 最佳':d}</span></div>`).join('')}</div>`;
    const gap=p=>p.gap===GT.gap?'間距正確':`間距少 ${GT.gap-p.gap} px`;
    return [`<div class="m-table"><div class="m-row pics"><div class="m-name"><b>${['整張圖','放大右上層','疊上 GT 輪廓'][k]}</b><span>${['三個候選看起來都對','直線標示厚度（px）','黃虛線＝GT，藍＝候選'][k]}</span></div>${pics}</div>
-     ${row(0,'① 外觀像不像？','全域灰階相似度 ↑','參考',C.map(p=>[fmt(score(p)),'分不出差別']),-1)}
-     ${row(1,'② 厚度對不對？','右上層厚度誤差（CD）↓',T(GT)+' px',C.map((p,i)=>[err[i]+' px',`實際 ${T(p)} px`]),bestT)}
-     ${row(2,'③ 整體結構對不對？','全部片層的 mask IoU ↑','間距 '+GT.gap+' px',C.map((p,i)=>[iou[i].toFixed(2),gap(p)]),bestI)}</div>`,
+     ${row(0,'外觀像不像？','全域灰階相似度 ↑','參考',C.map(p=>[fmt(score(p)),'分不出差別']),-1)}
+     ${row(1,'厚度對不對？','右上層厚度誤差（CD）↓',T(GT)+' px',C.map((p,i)=>[err[i]+' px',`實際 ${T(p)} px`]),bestT)}
+     ${row(2,'整體結構對不對？','全部片層的 mask IoU ↑','間距 '+GT.gap+' px',C.map((p,i)=>[iou[i].toFixed(2),gap(p)]),bestI)}</div>`,
      ['三個候選的外觀分數都是 1.00。如果 reward 只看外觀，它們一樣好。',
       `量右上層厚度，差別就出現了：${'ABC'[bestT]} 完全正確，A 少 ${err[0]} px，C 少 ${err[2]} px。`,
       `量整體結構，最佳的換成 ${'ABC'[bestI]}：B 厚度正確，但${gap(C[1])}。每一項都只看到一部分，reward 要同時看尺寸與結構。`][k]];
@@ -503,9 +516,9 @@ SAFE('TEM lab',()=>{
 
  function draw(){
    pictures=[];
-   const [view,note]=[mapView,sftView,rewardView,selected<0?groupView:filmView,limitsView,reward3View][page]();
+   const [view,note]=[mapView,sftView,rewardView,selected<0?groupView:filmView,limitsView,reward3View,()=>framed(exam2D()),()=>framed(exam3D())][page]();
    const work=host.querySelector('.l-work');
-     work.className='l-work '+(page===2||page===5||page===4||page===0?'lecture':page===3&&selected<0?(k===0?'group':k===3?'group wide':'group bars'):'compare');
+     work.className='l-work '+(page===2||page>=4||page===0?'lecture':page===3&&selected<0?(k===0?'group':k===3?'group wide':'group bars'):'compare');
      work.innerHTML=view+(note?`<div class="l-note" aria-live="polite"><b>${labels[k]}</b>${note}</div>`:'');
    paint();paintReward();
    const foot=host.querySelector('.l-player');
