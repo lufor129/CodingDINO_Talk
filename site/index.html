@@ -838,6 +838,10 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 #tem .card h4{font-family:var(--font-cjk);font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink)}
 /* The script button has to be easy to find */
 #hud #h-talk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:3px 12px}
+/* p19: what the paper says vs. our extension */
+.hk-src{display:flex;gap:36px;margin:0;position:relative;top:-3px;font-size:17px;line-height:1.4;color:var(--ink-2);white-space:nowrap}
+.hk-src b{margin-right:10px;padding:1px 9px;border-radius:3px;background:var(--accent-soft);color:var(--accent)}
+.hk-src b.own{background:var(--accent-2-soft);color:var(--accent-2)}
 
 /* Post-training lab, on the deck's 1600 × 900 stage */
 .lab5{flex:1;display:grid;grid-template-rows:1fr 122px;gap:14px;min-height:0;--violet:#6340ae}
@@ -1597,13 +1601,14 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 <aside class="nt"><p>同樣兩個量，換成 3D。前兩步是 reward，後兩步是 benchmark。</p><p>【第 1 步】3D 多了一項深度。從一張圖估出來的深度只有相對遠近，所以兩張圖要先各自正規化，再相減。</p><p>【操作】拖動縮放和平移，再拖「後方方塊往前移」</p><p>整體縮放、平移，分數都不變；真的把後面的方塊往前移，分數才下降。</p><p>【第 2 步】所以 3D 的 reward 是三項平均：DINOv2、DINOv3，再加深度。像這裡 0.92、0.82、0.80，平均是 0.847。要注意，三項都還是從 2D 的渲染圖算出來的，沒有直接比 3D 模型。</p><p>【第 3 步】Benchmark 就會直接量 3D。</p><p>【操作】點「手把沒接上」</p><p>看這個馬克杯：手把和杯身差一點點沒接上，外觀幾乎一樣，但拓樸已經錯了，Betti 誤差是 1.0。</p><p>【第 4 步】結果是：外觀大幅進步，SigLIP2 從 0.449 升到 0.887。表面距離 Chamfer 也大幅改善，雖然 reward 沒有直接量它。但是 Betti 中位數，1.000 到 0.971，幾乎沒動。</p><p>所以 reward 沒直接量的東西，可能會跟著變好，也可能不會，沒有保證。</p><p>【過場】那如果我們只用外觀當 reward，在截面上會漏掉什麼？</p><p>【備查】深度用 Depth Anything V2 Small；減中位數，除以對中位數的平均絕對偏差加 10⁻⁶，d = clip(1 − 平均絕對差 / 2, 0, 1)。影片在對齊的時間點逐幀計算再平均。</p><p>【備查】加入深度的消融（Table 7，平均值）：Betti 12.93 → 7.03，降低 45.6%；Chamfer 0.021 → 0.023；Velocity 0.232 → 0.260；AF 0.759 → 0.803。這裡是平均值，主圖的 Betti 是中位數，不能直接比較。</p></aside>
 </section>
 
-<section class="slide" id="hack" data-part="5" data-min="1" data-short="③ Reward 的限制" data-steps="3">
+<section class="slide" id="hack" data-part="5" data-min="1.5" data-short="③ Reward 的限制" data-steps="3">
 <header class="s-head"><div class="s-eyebrow"></div>
 <h2 class="s-title">外觀滿分，尺寸和結構仍可能是錯的<span class="en">③ Limits of Appearance Reward</span></h2>
 <p class="s-thesis">同樣三個候選，換一種量法，最佳答案就不同。所以 reward 要<b>同時看尺寸與結構</b>，不能只看外觀。</p></header>
+<p class="hk-src"><span><b>論文</b>外觀之外，還要加幾何線索（Finding 3）；它加的是 3D 相對深度[^cd7]</span><span><b class="own">本報告延伸</b>截面改用 CD 和 mask IoU，論文沒有測過</span></p>
 <div class="lab5"></div>
-<footer class="s-foot"><span class="src">截面幾何以 px 量測 · IoU 與厚度由截面參數即時算出</span></footer>
-<aside class="nt"><p>第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。現在看這件事對訓練的影響。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
+<footer class="s-foot"><span class="src">表中數字由截面參數即時算出，不是論文的實驗結果</span></footer>
+<aside class="nt"><p>第 11 頁我們看過，外觀分數很高，尺寸還是可能錯。現在看這件事對訓練的影響。這裡有三個候選：A、B、C。</p><p>【第 1 步】先看外觀，三個都是 1.00。可以先猜猜看：哪一個的右上層厚度是對的？GRPO 只看同組誰的分數高，如果三個分數一樣，模型就學不到該往哪邊修。</p><p>【第 2 步】改量厚度，差別就出來了。正確是 74 px，B 完全正確，A 少 12，C 少 20。</p><p>【第 3 步】再量整體結構，最好的又換成 A。因為 B 雖然厚度對，但是層間距少了 21 px，上面那層整個位置都跑掉了。</p><p>所以每一種量法，都只看到一部分。Reward 要同時看尺寸和結構，這就是第 11 頁同時看 IoU、邊界和 CD 的原因。</p><p>論文也發現只看外觀不夠，所以在 3D 的 reward 加了深度。但它沒有處理精確尺寸；用 CD 和 mask IoU，是我們針對截面的延伸。</p><p>【過場】最後，用四點收尾。</p><p>【Q&amp;A】論文怎麼說這個問題？　沒有直接討論尺寸精度，也沒有專門寫限制的段落。最接近的是 Finding 3：有效的 reward 需要一個夠強的外觀特徵，再加一個幾何線索。兩個 DINO 再加深度之後，3D 外觀 SigLIP2 幾乎沒變，0.879 到 0.882；拓撲錯誤 Betti 卻從 12.93 降到 7.03。</p><p>【Q&amp;A】那直接用論文的深度，能量 CD 嗎？　我們判斷不行，但沒有實測。它是相對深度，兩張圖各自正規化，不是實際尺寸；而且只用在 Three.js 和 Blender。</p><p>【備查】加深度也不是每項都變好：Chamfer 四種 reward 都在 0.021–0.024，HTML 的 TreeBLEU 從 0.433 降到 0.354。作者推測深度有用，是因為能分開全域 DINO 特徵混在一起的重疊圖層和移動物件。</p><p>【Q&amp;A】DINO 真的分不出這三張嗎？　沒有測過。這裡的外觀分數是 4 × 4 灰階 cosine，不是 DINO；只能說明「全圖的分數可能漏掉局部尺寸」。</p></aside>
 </section>
 
 <!-- ===== 6-1 回到截面 ===== -->

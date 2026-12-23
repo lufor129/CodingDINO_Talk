@@ -431,3 +431,7 @@ table.mat tr.code td:first-child{font-weight:700;color:var(--accent-2)}
 #tem .card h4{font-family:var(--font-cjk);font-size:17px;letter-spacing:0;font-weight:700;color:var(--ink)}
 /* The script button has to be easy to find */
 #hud #h-talk{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;padding:3px 12px}
+/* p19: what the paper says vs. our extension */
+.hk-src{display:flex;gap:36px;margin:0;position:relative;top:-3px;font-size:17px;line-height:1.4;color:var(--ink-2);white-space:nowrap}
+.hk-src b{margin-right:10px;padding:1px 9px;border-radius:3px;background:var(--accent-soft);color:var(--accent)}
+.hk-src b.own{background:var(--accent-2-soft);color:var(--accent-2)}
